@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import Ic from '@/components/Icon'
+import { highlightByText, SEARCH_OPENABLE } from '@/lib/searchNav'
 import { isInvoiceOverdue } from '@/lib/paymentTerms'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
@@ -80,40 +81,20 @@ export default function DashboardShell({ children, profile }: { children: React.
         type: r.kind,
         label: r.label,
         sub: r.sub,
-        href: `${r.path}${r.path.includes('?') ? '&' : '?'}q=${encodeURIComponent(r.term_key || '')}`,
+        href: `${r.path}${r.path.includes('?') ? '&' : '?'}q=${encodeURIComponent(r.term_key || '')}${SEARCH_OPENABLE.includes(r.kind) ? `&open=${encodeURIComponent(r.kind + '|' + r.rec_id)}` : ''}`,
       })))
       setSearching(false)
     }, 300)
     return () => { cancelled = true; clearTimeout(timer) }
   }, [searchQuery, perms.loading, perms.role])
 
-  // After following a search hit (?q=…), scroll to the matching record on the page and flash it.
+  // After following a search hit (?q=…): modules that can open the record's window do so themselves
+  // (see useSearchOpen); for everything else scroll to the matching row and highlight it.
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get('q')?.trim().toLowerCase()
-    if (!q) return
-    let tries = 0, done = false
-    const timer = setInterval(() => {
-      tries++
-      const root = document.querySelector('main') || document.body
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-      let n: Node | null
-      while ((n = walker.nextNode())) {
-        if (!n.nodeValue || !n.nodeValue.toLowerCase().includes(q)) continue
-        const el = n.parentElement
-        if (!el || el.closest('input,textarea,select,script,style')) continue
-        const target = (el.closest('tr') || el.closest('[data-row]') || el) as HTMLElement
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' })
-        const prev = target.style.cssText
-        target.style.transition = 'box-shadow .4s, background .4s'
-        target.style.boxShadow = `0 0 0 3px ${C.accent}`
-        target.style.background = `${C.accent}18`
-        setTimeout(() => { target.style.cssText = prev }, 2600)
-        done = true
-        break
-      }
-      if (done || tries > 24) clearInterval(timer)
-    }, 350)
-    return () => clearInterval(timer)
+    const sp = new URLSearchParams(window.location.search)
+    const q = sp.get('q')?.trim()
+    if (!q || sp.get('open')) return
+    return highlightByText(q, C.accent)
   }, [pathname])
 
   // ── Notifications — computed live from current data. An alert disappears on

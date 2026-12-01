@@ -1,5 +1,6 @@
 'use client'
 import React, { useEffect, useState, useCallback, useRef } from 'react'
+import { useSearchOpen } from '@/lib/searchNav'
 import Ic from '@/components/Icon'
 import PaymentTermsField from '@/components/PaymentTermsField'
 import { SkeletonPanel } from '@/components/Skeleton'
@@ -651,6 +652,10 @@ export default function QuotationsPage() {
     try { fn(await fullOf(q)) } finally { setOpening(null) }
   }
   const viewQuotation = (q: any) => withFull(q, full => setShowPrint(full))
+  useSearchOpen(!loading, {
+    'Quotation': id => { const q = quotations.find(x => x.id === id); if (!q) return false; viewQuotation(q); return true },
+    'Quotation Item': id => { const q = quotations.find(x => x.id === id.split('/')[0]); if (!q) return false; viewQuotation(q); return true },
+  })
 
   useEffect(() => { fetchQuotations() }, [fetchQuotations])
 

@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback, useRef } from 'react'
+import { useSearchOpen } from '@/lib/searchNav'
 import Ic from '@/components/Icon'
 import { INVOICE_SELECT } from '@/lib/listColumns'
 import { SkeletonPanel } from '@/components/Skeleton'
@@ -644,6 +645,9 @@ export default function ExpensesPage() {
     setError('')
     setShowModal(true)
   }
+  useSearchOpen(!loading, {
+    'Expense': id => { const ex = expenses.find(x => x.id === id); if (!ex || !canEdit) return false; openEdit(ex); return true },
+  })
 
   const save = async () => {
     setSaving(true)

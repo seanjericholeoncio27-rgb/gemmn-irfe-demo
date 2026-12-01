@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
+import { useSearchOpen } from '@/lib/searchNav'
 import Ic from '@/components/Icon'
 import { SkeletonPanel } from '@/components/Skeleton'
 import { createClient } from '@/lib/supabase'
@@ -267,6 +268,9 @@ export default function InventoryPage(){
     if(!canEdit) return
     setForm({...item});setSelected(item);setError('');setShowModal(true)
   }
+  useSearchOpen(!loading, {
+    'Material': id => { const it = items.find(x => x.id === id); if (!it || !canEdit) return false; openEdit(it); return true },
+  })
 
   // Live duplicate check for the Add/Edit modal — the wall that stops a
   // top-up being keyed in as a brand-new "material".

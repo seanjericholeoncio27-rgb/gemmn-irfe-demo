@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
+import { useSearchOpen } from '@/lib/searchNav'
 import Ic from '@/components/Icon'
 import { isInvoiceOverdue as isInvoiceOverdueShared } from '@/lib/paymentTerms'
 import { QUOTATION_SELECT, INVOICE_SELECT } from '@/lib/listColumns'
@@ -411,6 +412,9 @@ export default function ProjectsPage(){
     setForm({...BLANK, ...p}); setSelected(p); setError(''); setIdAvailable(true); setShowModal(true)
     if (p.po_number) { fetchBom(p.po_number); fetchTimeline(p.po_number); fetchPoInvoicedTotal(p.po_number); fetchPoQuotations(p.po_number); fetchEquipmentForProject(p.po_number); fetchAttachments(p.po_number) } else { setBomRows([]); setTimelineRows([]); setPoInvoicedTotal(0); setPoCollectedTotal(0); setPoInvoicesList([]); setPoQuotationsAll([]); setEquipmentAssignedToProject([]); setAttachments([]) }
   }
+  useSearchOpen(!loading, {
+    'Project': id => { const pr = projects.find(x => x.id === id); if (!pr) return false; openEdit(pr); return true },
+  })
 
   const openNewPOFlow = () => {
     setPoForm({po_number:'', client:'', project_name:''}); setPoNumberTaken(false); setSelectedQuoIds([]); setPoQtyOverrides({})

@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback, useRef } from 'react'
+import { useSearchOpen } from '@/lib/searchNav'
 import Ic from '@/components/Icon'
 import { computeDueDate, isInvoiceOverdue, dueDateNote } from '@/lib/paymentTerms'
 import PaymentTermsField from '@/components/PaymentTermsField'
@@ -294,6 +295,10 @@ export default function InvoicesPage() {
     try { fn(await fullOf(inv)) } finally { setOpening(null) }
   }
   const viewInvoice = (inv: any) => withFull(inv, full => setShowPrint(full))
+  useSearchOpen(!loading, {
+    'Invoice': id => { const v = invoices.find(x => x.id === id); if (!v) return false; viewInvoice(v); return true },
+    'Invoice Item': id => { const v = invoices.find(x => x.id === id.split('/')[0]); if (!v) return false; viewInvoice(v); return true },
+  })
 
   const [rowSel, setRowSel] = useState<string | null>(null)
   const [signatories, setSignatories] = useState<any[]>([])

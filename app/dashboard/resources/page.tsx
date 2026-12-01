@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback, useRef } from 'react'
+import { useSearchOpen } from '@/lib/searchNav'
 import Ic from '@/components/Icon'
 import { SkeletonPanel } from '@/components/Skeleton'
 import { createClient } from '@/lib/supabase'
@@ -151,6 +152,9 @@ export default function ResourcesPage(){
     setAssignPage(1)
     fetchAssignments(e.id)
   }
+  useSearchOpen(!loading, {
+    'Equipment': id => { const eq = equipment.find(x => x.id === id); if (!eq || !canEdit) return false; openEdit(eq); return true },
+  })
 
   const save=async()=>{
     setSaving(true);setError('')
