@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback, Fragment } from 'react'
+import Ic from '@/components/Icon'
 import { SkeletonPanel } from '@/components/Skeleton'
 import { createClient } from '@/lib/supabase'
 
@@ -140,7 +141,7 @@ export default function AuditLogPage() {
                         </td>
                         <td style={{ padding: '9px 12px', color: C.dark }}>{TABLE_LABELS[log.table_name] || log.table_name}</td>
                         <td style={{ padding: '9px 12px', color: C.gray, fontFamily: 'monospace', fontSize: 11 }}>{log.record_id}</td>
-                        <td style={{ padding: '9px 12px', color: C.gray }}>{isExpanded ? '▲' : '▼'}</td>
+                        <td style={{ padding: '9px 12px', color: C.gray }}>{isExpanded ? <Ic n="chevron-up"/> : <Ic n="chevron-down"/>}</td>
                       </tr>
                       {isExpanded && (
                         <tr>
@@ -197,9 +198,9 @@ export default function AuditLogPage() {
 
       {!error && !loading && pageCount > 1 && (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10, marginTop: 20 }}>
-          <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={currentPage === 1} style={{ padding: '7px 14px', borderRadius: 8, border: `1.5px solid ${C.lightGray}`, background: C.white, color: currentPage === 1 ? C.lightGray : C.dark, fontSize: 11, fontWeight: 700, cursor: currentPage === 1 ? 'default' : 'pointer' }}>← Prev</button>
+          <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={currentPage === 1} style={{ padding: '7px 14px', borderRadius: 8, border: `1.5px solid ${C.lightGray}`, background: C.white, color: currentPage === 1 ? C.lightGray : C.dark, fontSize: 11, fontWeight: 700, cursor: currentPage === 1 ? 'default' : 'pointer' }}><Ic n="arrow-left" sp/>Prev</button>
           <span style={{ fontSize: 11, fontWeight: 700, color: C.gray }}>Page {currentPage} of {pageCount}</span>
-          <button onClick={() => setPage(p => Math.min(pageCount, p + 1))} disabled={currentPage === pageCount} style={{ padding: '7px 14px', borderRadius: 8, border: `1.5px solid ${C.lightGray}`, background: C.white, color: currentPage === pageCount ? C.lightGray : C.dark, fontSize: 11, fontWeight: 700, cursor: currentPage === pageCount ? 'default' : 'pointer' }}>Next →</button>
+          <button onClick={() => setPage(p => Math.min(pageCount, p + 1))} disabled={currentPage === pageCount} style={{ padding: '7px 14px', borderRadius: 8, border: `1.5px solid ${C.lightGray}`, background: C.white, color: currentPage === pageCount ? C.lightGray : C.dark, fontSize: 11, fontWeight: 700, cursor: currentPage === pageCount ? 'default' : 'pointer' }}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
         </div>
       )}
     </div>

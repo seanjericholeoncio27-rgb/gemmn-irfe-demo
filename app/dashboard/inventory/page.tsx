@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
+import Ic from '@/components/Icon'
 import { SkeletonPanel } from '@/components/Skeleton'
 import { createClient } from '@/lib/supabase'
 import { fetchAll as fetchAllPages } from '@/lib/fetchAll'
@@ -529,7 +530,7 @@ export default function InventoryPage(){
       {/* Critical Alerts */}
       {critical.length>0&&(
         <div style={{background:`${C.red}0a`,border:`1.5px solid ${C.red}33`,borderRadius:12,padding:'14px 20px',marginBottom:18}}>
-          <div style={{fontSize:11,fontWeight:800,color:C.red,letterSpacing:1,textTransform:'uppercase',marginBottom:8}}>⚠ Critical Stock Alert</div>
+          <div style={{fontSize:11,fontWeight:800,color:C.red,letterSpacing:1,textTransform:'uppercase',marginBottom:8}}><Ic n="alert" sp/>Critical Stock Alert</div>
           <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
             {critical.map(i=>(
               <span key={i.id} style={{padding:'4px 12px',borderRadius:20,background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,fontSize:11,fontWeight:700}}>
@@ -551,8 +552,8 @@ export default function InventoryPage(){
           })}
           {canEdit&&<button onClick={addCategory} style={{padding:'7px 14px',borderRadius:20,border:`1.5px dashed ${C.accent}`,background:C.white,color:C.accent,fontSize:10,fontWeight:800,cursor:'pointer',fontFamily:'inherit',letterSpacing:0.5,whiteSpace:'nowrap'}}>+ Category</button>}
           {canEdit&&catFilter!=='All'&&catFilter!=='UNCATEGORIZED'&&<>
-            <button onClick={()=>renameCategory(catFilter)} style={{padding:'7px 12px',borderRadius:20,border:`1.5px solid ${C.lightGray}`,background:C.white,color:C.gray,fontSize:10,fontWeight:800,cursor:'pointer',fontFamily:'inherit',whiteSpace:'nowrap'}}>✎ Rename</button>
-            <button onClick={()=>deleteCategory(catFilter)} style={{padding:'7px 12px',borderRadius:20,border:`1.5px solid ${C.red}55`,background:C.white,color:C.red,fontSize:10,fontWeight:800,cursor:'pointer',fontFamily:'inherit',whiteSpace:'nowrap'}}>🗑 Delete</button>
+            <button onClick={()=>renameCategory(catFilter)} style={{padding:'7px 12px',borderRadius:20,border:`1.5px solid ${C.lightGray}`,background:C.white,color:C.gray,fontSize:10,fontWeight:800,cursor:'pointer',fontFamily:'inherit',whiteSpace:'nowrap'}}><Ic n="edit" sp/>Rename</button>
+            <button onClick={()=>deleteCategory(catFilter)} style={{padding:'7px 12px',borderRadius:20,border:`1.5px solid ${C.red}55`,background:C.white,color:C.red,fontSize:10,fontWeight:800,cursor:'pointer',fontFamily:'inherit',whiteSpace:'nowrap'}}><Ic n="trash" sp/>Delete</button>
           </>}
         </div>
       )}
@@ -628,9 +629,9 @@ export default function InventoryPage(){
             </div>
             {registryPageCount>1 && (
               <div style={{display:'flex',alignItems:'center',gap:10}}>
-                <button onClick={()=>setRegistryPage(p=>Math.max(1,p-1))} disabled={registryCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:registryCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:registryCurrentPage===1?'default':'pointer'}}>← Prev</button>
+                <button onClick={()=>setRegistryPage(p=>Math.max(1,p-1))} disabled={registryCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:registryCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:registryCurrentPage===1?'default':'pointer'}}><Ic n="arrow-left" sp/>Prev</button>
                 <span style={{fontSize:11,fontWeight:700,color:C.gray}}>Page {registryCurrentPage} of {registryPageCount}</span>
-                <button onClick={()=>setRegistryPage(p=>Math.min(registryPageCount,p+1))} disabled={registryCurrentPage===registryPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:registryCurrentPage===registryPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:registryCurrentPage===registryPageCount?'default':'pointer'}}>Next →</button>
+                <button onClick={()=>setRegistryPage(p=>Math.min(registryPageCount,p+1))} disabled={registryCurrentPage===registryPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:registryCurrentPage===registryPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:registryCurrentPage===registryPageCount?'default':'pointer'}}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
               </div>
             )}
           </div>
@@ -667,7 +668,7 @@ export default function InventoryPage(){
             <div style={{background:`linear-gradient(135deg,${C.dark},${C.darkGreen})`,padding:'18px 24px',borderRadius:'14px 14px 0 0',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
               <div><div style={{color:C.accent,fontSize:10,fontWeight:700,letterSpacing:2}}>GEMMN IRFE</div>
               <div style={{color:C.white,fontSize:16,fontWeight:900,letterSpacing:1.5,textTransform:'uppercase'}}>{selected?'Edit Material':'Add Material'}</div></div>
-              <button onClick={()=>setShowModal(false)} style={{background:'rgba(255,255,255,0.1)',border:'none',color:C.white,width:32,height:32,borderRadius:'50%',cursor:'pointer',fontSize:16}}>✕</button>
+              <button onClick={()=>setShowModal(false)} style={{background:'rgba(255,255,255,0.1)',border:'none',color:C.white,width:32,height:32,borderRadius:'50%',cursor:'pointer',fontSize:16}}><Ic n="x"/></button>
             </div>
             <div style={{padding:24}}>
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0 14px'}}>
@@ -752,7 +753,7 @@ export default function InventoryPage(){
               )}
               {relForm.material_id && excessPoolFor(relForm.material_id).length>0 && (
                 <div style={{background:`${C.amber}12`,border:`1px solid ${C.amber}44`,borderRadius:8,padding:'10px 14px',marginBottom:14}}>
-                  <div style={{fontSize:11,fontWeight:800,color:C.amber,marginBottom:6}}>⚠ Excess available for this material — use it instead of fresh stock?</div>
+                  <div style={{fontSize:11,fontWeight:800,color:C.amber,marginBottom:6}}><Ic n="alert" sp/>Excess available for this material — use it instead of fresh stock?</div>
                   {excessPoolFor(relForm.material_id).map(e=>(
                     <label key={e.id} style={{display:'flex',alignItems:'center',gap:8,fontSize:11,padding:'4px 0',cursor:'pointer'}}>
                       <input type="radio" name="excessPool" checked={relUseExcess===e.id} onChange={()=>setRelUseExcess(e.id)}/>
@@ -795,7 +796,7 @@ export default function InventoryPage(){
                   <td style={{padding:'7px 10px',color:C.gray}}>{r.po_number||'—'}</td>
                   <td style={{padding:'7px 10px'}}><span style={{fontSize:9,fontWeight:700,color:r.source==='Excess Pool'?C.amber:C.blue}}>{r.source}</span></td>
                   <td style={{padding:'7px 10px',color:C.gray,fontSize:11}}>{r.notes||'—'}</td>
-                  <td style={{padding:'7px 10px'}}>{canEdit && <button onClick={()=>deleteRelease(r.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'4px 9px',cursor:'pointer',fontSize:10,fontWeight:700}}>✕</button>}</td>
+                  <td style={{padding:'7px 10px'}}>{canEdit && <button onClick={()=>deleteRelease(r.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'4px 9px',cursor:'pointer',fontSize:10,fontWeight:700}}><Ic n="x"/></button>}</td>
                 </tr>
               ))}
             </tbody>
@@ -808,9 +809,9 @@ export default function InventoryPage(){
               </div>
               {releasePageCount>1 && (
                 <div style={{display:'flex',alignItems:'center',gap:10}}>
-                  <button onClick={()=>setReleasePage(p=>Math.max(1,p-1))} disabled={releaseCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:releaseCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:releaseCurrentPage===1?'default':'pointer'}}>← Prev</button>
+                  <button onClick={()=>setReleasePage(p=>Math.max(1,p-1))} disabled={releaseCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:releaseCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:releaseCurrentPage===1?'default':'pointer'}}><Ic n="arrow-left" sp/>Prev</button>
                   <span style={{fontSize:11,fontWeight:700,color:C.gray}}>Page {releaseCurrentPage} of {releasePageCount}</span>
-                  <button onClick={()=>setReleasePage(p=>Math.min(releasePageCount,p+1))} disabled={releaseCurrentPage===releasePageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:releaseCurrentPage===releasePageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:releaseCurrentPage===releasePageCount?'default':'pointer'}}>Next →</button>
+                  <button onClick={()=>setReleasePage(p=>Math.min(releasePageCount,p+1))} disabled={releaseCurrentPage===releasePageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:releaseCurrentPage===releasePageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:releaseCurrentPage===releasePageCount?'default':'pointer'}}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
                 </div>
               )}
             </div>
@@ -856,7 +857,7 @@ export default function InventoryPage(){
                   <td style={{padding:'7px 10px',fontWeight:800,color:Number(r.qty_remaining)>0?C.accent:C.gray}}>{r.qty_remaining}{Number(r.qty_remaining)<Number(r.qty_returned) && Number(r.qty_remaining)>0 && <span style={{fontSize:9,color:C.amber}}> (partially reused)</span>}{Number(r.qty_remaining)===0 && <span style={{fontSize:9,color:C.gray}}> (fully reused)</span>}</td>
                   <td style={{padding:'7px 10px',color:C.gray}}>{r.po_number||'—'}</td>
                   <td style={{padding:'7px 10px',color:C.gray,fontSize:11}}>{r.notes||'—'}</td>
-                  <td style={{padding:'7px 10px'}}>{canEdit && <button onClick={()=>deleteExcessReturn(r.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'4px 9px',cursor:'pointer',fontSize:10,fontWeight:700}}>✕</button>}</td>
+                  <td style={{padding:'7px 10px'}}>{canEdit && <button onClick={()=>deleteExcessReturn(r.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'4px 9px',cursor:'pointer',fontSize:10,fontWeight:700}}><Ic n="x"/></button>}</td>
                 </tr>
               ))}
             </tbody>
@@ -869,9 +870,9 @@ export default function InventoryPage(){
               </div>
               {excessPageCount>1 && (
                 <div style={{display:'flex',alignItems:'center',gap:10}}>
-                  <button onClick={()=>setExcessPage(p=>Math.max(1,p-1))} disabled={excessCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:excessCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:excessCurrentPage===1?'default':'pointer'}}>← Prev</button>
+                  <button onClick={()=>setExcessPage(p=>Math.max(1,p-1))} disabled={excessCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:excessCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:excessCurrentPage===1?'default':'pointer'}}><Ic n="arrow-left" sp/>Prev</button>
                   <span style={{fontSize:11,fontWeight:700,color:C.gray}}>Page {excessCurrentPage} of {excessPageCount}</span>
-                  <button onClick={()=>setExcessPage(p=>Math.min(excessPageCount,p+1))} disabled={excessCurrentPage===excessPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:excessCurrentPage===excessPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:excessCurrentPage===excessPageCount?'default':'pointer'}}>Next →</button>
+                  <button onClick={()=>setExcessPage(p=>Math.min(excessPageCount,p+1))} disabled={excessCurrentPage===excessPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:excessCurrentPage===excessPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:excessCurrentPage===excessPageCount?'default':'pointer'}}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
                 </div>
               )}
             </div>
@@ -926,7 +927,7 @@ export default function InventoryPage(){
                                   <label style={{fontSize:9,color:C.gray,fontWeight:700}}>Qty Received Now ({remainingQty} {item.unit} remaining)</label>
                                   <input type="number" value={receivingForm[item.id]?.qty||''} onChange={e=>setReceivingForm(p=>({...p,[item.id]:{...p[item.id],qty:e.target.value}}))} onFocus={e=>e.target.select()} onBlur={e=>{if(!e.target.value.trim())setReceivingForm(p=>({...p,[item.id]:{...p[item.id],qty:'0'}}))}} style={{width:'100%',padding:'7px 9px',border:`1.5px solid ${C.lightGray}`,borderRadius:6,fontSize:12,boxSizing:'border-box'}}/>
                                 </div>
-                                <button onClick={()=>receiveItem(o,item)} style={{padding:'8px 16px',background:C.blue,border:'none',borderRadius:6,color:C.white,fontSize:11,fontWeight:700,cursor:'pointer'}}>✓ Mark Received</button>
+                                <button onClick={()=>receiveItem(o,item)} style={{padding:'8px 16px',background:C.blue,border:'none',borderRadius:6,color:C.white,fontSize:11,fontWeight:700,cursor:'pointer'}}><Ic n="check" sp/>Mark Received</button>
                               </div>
                               {receivingForm[item.id]?.material_id==='__new__' && (
                                 <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginTop:10,background:`${C.amber}0a`,padding:10,borderRadius:6}}>
@@ -946,7 +947,7 @@ export default function InventoryPage(){
                               </>
                             )}
                             {itemFullyReceived && (
-                              <div style={{fontSize:11,color:C.accent,fontWeight:700}}>✓ Fully received</div>
+                              <div style={{fontSize:11,color:C.accent,fontWeight:700}}><Ic n="check" sp/>Fully received</div>
                             )}
                           </div>
                         )}
@@ -954,7 +955,7 @@ export default function InventoryPage(){
                     )
                   })}
                   {poItems.every((i:any)=>Number(i.qty_received||0) >= Number(i.qty)-0.0001) && (
-                    <div style={{fontSize:11,color:C.accent,fontWeight:700,marginTop:10}}>✓ All items fully received — invoice number is entered in Purchasing to close this out.</div>
+                    <div style={{fontSize:11,color:C.accent,fontWeight:700,marginTop:10}}><Ic n="check" sp/>All items fully received — invoice number is entered in Purchasing to close this out.</div>
                   )}
                 </div>
               )

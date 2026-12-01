@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback, useRef } from 'react'
+import Ic from '@/components/Icon'
 import { isInvoiceOverdue } from '@/lib/paymentTerms'
 import { QUOTATION_SELECT, INVOICE_COLS } from '@/lib/listColumns'
 import { SkeletonPanel } from '@/components/Skeleton'
@@ -156,13 +157,13 @@ function GroupedBar({ data, height = 160, colors = [C.accent, C.red], labels = [
       </div>
       {data.length > windowSize && (
         <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: 9, color: C.gray, fontWeight: 700 }}>◀ Older</span>
+          <span style={{ fontSize: 9, color: C.gray, fontWeight: 700 }}><Ic n="chevron-left" sp/>Older</span>
           <input
             type="range" min={0} max={maxStart} value={start}
             onChange={e => setStart(Number(e.target.value))}
             style={{ flex: 1, accentColor: C.accent, cursor: 'pointer' }}
           />
-          <span style={{ fontSize: 9, color: C.gray, fontWeight: 700 }}>Newer ▶</span>
+          <span style={{ fontSize: 9, color: C.gray, fontWeight: 700 }}>Newer <Ic n="chevron-right"/></span>
         </div>
       )}
       <ChartTooltip tip={tip} />
@@ -301,7 +302,7 @@ function KpiCard({ label, value, sub, color = C.accent, icon, delta, higherIsBet
         <div style={{ fontSize: 10, color: C.gray }}>{sub}</div>
         {hasDelta && (
           <span style={{ fontSize: 9, fontWeight: 800, color: deltaColor, display: 'flex', alignItems: 'center', gap: 1 }}>
-            {isUp ? '▲' : isDown ? '▼' : '–'} {Math.abs(delta).toFixed(0)}%
+            {isUp ? <Ic n="chevron-up"/> : isDown ? <Ic n="chevron-down"/> : '–'} {Math.abs(delta).toFixed(0)}%
           </span>
         )}
       </div>
@@ -603,25 +604,25 @@ export default function DashboardPage() {
             <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 2, color: C.gray, textTransform: 'uppercase' }}>Cash Position — Right Now</div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, marginBottom: 20 }}>
-            <KpiCard label="Bank Balance" value={liveBankBalance!=null ? fmt(liveBankBalance) : '—'} sub={liveOpenStatementLabel ? `Open period: ${liveOpenStatementLabel}` : 'No open bank period'} color={C.blue} icon="🏦" />
-            <KpiCard label="PCF Remaining Float" value={livePcfFloat!=null ? fmt(livePcfFloat) : '—'} sub={livePcfTarget!=null ? `Target: ${fmt(livePcfTarget)}` : 'Not set up'} color={livePcfFloat!=null && livePcfFloat<0 ? C.red : C.purple} icon="💵" />
-            <KpiCard label="Cash Advances Outstanding" value={fmt(liveCAOutstanding)} sub="Pending payroll deduction" color={C.amber} icon="🧾" />
+            <KpiCard label="Bank Balance" value={liveBankBalance!=null ? fmt(liveBankBalance) : '—'} sub={liveOpenStatementLabel ? `Open period: ${liveOpenStatementLabel}` : 'No open bank period'} color={C.blue} icon={<Ic n="bank"/>} />
+            <KpiCard label="PCF Remaining Float" value={livePcfFloat!=null ? fmt(livePcfFloat) : '—'} sub={livePcfTarget!=null ? `Target: ${fmt(livePcfTarget)}` : 'Not set up'} color={livePcfFloat!=null && livePcfFloat<0 ? C.red : C.purple} icon={<Ic n="cash"/>} />
+            <KpiCard label="Cash Advances Outstanding" value={fmt(liveCAOutstanding)} sub="Pending payroll deduction" color={C.amber} icon={<Ic n="receipt"/>} />
           </div>
 
           {/* KPI Row 1 */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginBottom: 16 }}>
-            <KpiCard label="Revenue (Paid)" value={fmt(totalRevenue)} sub={`${paidInv.length} paid invoices`} color={C.accent} icon="💰" delta={revenueDelta} higherIsBetter />
-            <KpiCard label="Pending Receivables" value={fmt(totalPending)} sub={`${pendingInv.length} unpaid invoices`} color={C.amber} icon="⏳" delta={pendingDelta} higherIsBetter={false} />
-            <KpiCard label="Total Overhead" value={fmt(totalExpenses)} sub={`${expenses.length} transactions`} color={C.red} icon="📉" delta={expensesDelta} higherIsBetter={false} />
-            <KpiCard label="Net Payroll" value={fmt(totalNetPayroll)} sub={`${payroll.length} records in range`} color={C.midGreen} icon="👥" />
+            <KpiCard label="Revenue (Paid)" value={fmt(totalRevenue)} sub={`${paidInv.length} paid invoices`} color={C.accent} icon={<Ic n="coins"/>} delta={revenueDelta} higherIsBetter />
+            <KpiCard label="Pending Receivables" value={fmt(totalPending)} sub={`${pendingInv.length} unpaid invoices`} color={C.amber} icon={<Ic n="hourglass"/>} delta={pendingDelta} higherIsBetter={false} />
+            <KpiCard label="Total Overhead" value={fmt(totalExpenses)} sub={`${expenses.length} transactions`} color={C.red} icon={<Ic n="trend-down"/>} delta={expensesDelta} higherIsBetter={false} />
+            <KpiCard label="Net Payroll" value={fmt(totalNetPayroll)} sub={`${payroll.length} records in range`} color={C.midGreen} icon={<Ic n="users"/>} />
           </div>
 
           {/* KPI Row 2 */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginBottom: 20 }}>
-            <KpiCard label="Active Projects" value={activeProjects.length} sub={`${projects.length} total projects`} color={C.blue} icon="📁" />
-            <KpiCard label="Quotation Pipeline" value={fmt(quotationPipeline)} sub={`${currentQuotations.length} quotations`} color={C.purple} icon="📋" />
-            <KpiCard label="Critical Stock" value={criticalInventory.length} sub="Items below minimum" color={C.red} icon="📦" />
-            <KpiCard label="Net Income" value={fmt(netIncome)} sub="Revenue minus overhead" color={netIncome >= 0 ? C.accent : C.red} icon="📊" delta={netIncomeDelta} higherIsBetter />
+            <KpiCard label="Active Projects" value={activeProjects.length} sub={`${projects.length} total projects`} color={C.blue} icon={<Ic n="folder"/>} />
+            <KpiCard label="Quotation Pipeline" value={fmt(quotationPipeline)} sub={`${currentQuotations.length} quotations`} color={C.purple} icon={<Ic n="clipboard"/>} />
+            <KpiCard label="Critical Stock" value={criticalInventory.length} sub="Items below minimum" color={C.red} icon={<Ic n="package"/>} />
+            <KpiCard label="Net Income" value={fmt(netIncome)} sub="Revenue minus overhead" color={netIncome >= 0 ? C.accent : C.red} icon={<Ic n="chart"/>} delta={netIncomeDelta} higherIsBetter />
           </div>
 
           {/* Charts Row 1: Monthly Trend + Invoice Status */}

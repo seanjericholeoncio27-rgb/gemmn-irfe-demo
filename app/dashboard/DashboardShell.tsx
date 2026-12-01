@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
+import Ic from '@/components/Icon'
 import { isInvoiceOverdue } from '@/lib/paymentTerms'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
@@ -19,18 +20,18 @@ const C = {
 // Nav items — visibility is now driven by the role's `modules` array from the
 // roles table (see lib/permissions.ts), not a hardcoded list of role names.
 const navItems = [
-  { href: '/dashboard',            label: 'DASHBOARD',   icon: '⊞', module: 'dashboard' },
-  { href: '/dashboard/projects',   label: 'PROJECTS',    icon: '📁', module: 'projects' },
-  { href: '/dashboard/quotations', label: 'QUOTATIONS',  icon: '📋', module: 'quotations' },
-  { href: '/dashboard/invoices',   label: 'INVOICES',    icon: '🧾', module: 'invoices' },
-  { href: '/dashboard/payroll',    label: 'PAYROLL',     icon: '👥', module: 'payroll' },
-  { href: '/dashboard/expenses',   label: 'ACCOUNTING',    icon: '💸', module: 'expenses' },
-  { href: '/dashboard/purchasing', label: 'PURCHASING',  icon: '🛒', module: 'purchasing' },
-  { href: '/dashboard/inventory',  label: 'INVENTORY',   icon: '📦', module: 'inventory' },
-  { href: '/dashboard/resources',  label: 'RESOURCES',   icon: '🔧', module: 'resources' },
-  { href: '/dashboard/reports',    label: 'REPORTS',     icon: '📊', module: 'reports' },
-  { href: '/dashboard/access',     label: 'USER ACCESS', icon: '🔐', module: 'access' },
-  { href: '/dashboard/audit-log',  label: 'AUDIT LOG',   icon: '📜', module: 'audit' },
+  { href: '/dashboard',            label: 'DASHBOARD',   icon: <Ic n="dashboard"/>, module: 'dashboard' },
+  { href: '/dashboard/projects',   label: 'PROJECTS',    icon: <Ic n="folder"/>, module: 'projects' },
+  { href: '/dashboard/quotations', label: 'QUOTATIONS',  icon: <Ic n="clipboard"/>, module: 'quotations' },
+  { href: '/dashboard/invoices',   label: 'INVOICES',    icon: <Ic n="receipt"/>, module: 'invoices' },
+  { href: '/dashboard/payroll',    label: 'PAYROLL',     icon: <Ic n="users"/>, module: 'payroll' },
+  { href: '/dashboard/expenses',   label: 'ACCOUNTING',    icon: <Ic n="calculator"/>, module: 'expenses' },
+  { href: '/dashboard/purchasing', label: 'PURCHASING',  icon: <Ic n="cart"/>, module: 'purchasing' },
+  { href: '/dashboard/inventory',  label: 'INVENTORY',   icon: <Ic n="package"/>, module: 'inventory' },
+  { href: '/dashboard/resources',  label: 'RESOURCES',   icon: <Ic n="wrench"/>, module: 'resources' },
+  { href: '/dashboard/reports',    label: 'REPORTS',     icon: <Ic n="chart"/>, module: 'reports' },
+  { href: '/dashboard/access',     label: 'USER ACCESS', icon: <Ic n="key"/>, module: 'access' },
+  { href: '/dashboard/audit-log',  label: 'AUDIT LOG',   icon: <Ic n="scroll"/>, module: 'audit' },
 ]
 
 export default function DashboardShell({ children, profile }: { children: React.ReactNode; profile: Profile }) {
@@ -304,7 +305,7 @@ export default function DashboardShell({ children, profile }: { children: React.
           </a>
           <button onClick={handleLogout} title={collapsed ? 'Sign Out' : undefined}
             style={{ width: '100%', padding: '7px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 6, color: 'rgba(255,255,255,0.6)', fontSize: 10, fontWeight: 700, letterSpacing: 1.5, cursor: 'pointer', fontFamily: 'inherit', textTransform: 'uppercase', transition: 'all 0.2s' }}>
-            {collapsed ? '⎋' : 'Sign Out'}
+            {collapsed ? <Ic n="logout"/> : 'Sign Out'}
           </button>
         </div>
       </div>
@@ -330,7 +331,7 @@ export default function DashboardShell({ children, profile }: { children: React.
                 onChange={e => { setSearchQuery(e.target.value); setSearchOpen(true) }}
                 onFocus={() => setSearchOpen(true)}
                 onBlur={() => setTimeout(() => setSearchOpen(false), 150)}
-                placeholder="🔍  Search quotations, invoices, materials, POs…"
+                placeholder="Search quotations, invoices, materials, POs…"
                 style={{ width: '100%', padding: '8px 14px', border: `1.5px solid ${C.lightGray}`, borderRadius: 20, fontSize: 12, fontFamily: 'inherit', color: C.dark, outline: 'none', background: '#fafcfb', boxSizing: 'border-box' }}
               />
               {searchOpen && searchQuery.trim().length >= 2 && (
@@ -358,7 +359,7 @@ export default function DashboardShell({ children, profile }: { children: React.
             <div style={{ position: 'relative' }}>
               <button onClick={() => { setNotifOpen(o => !o); if (!notifOpen) fetchNotifications() }}
                 style={{ position: 'relative', background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, padding: 6, display: 'flex' }}>
-                🔔
+                <Ic n="bell"/>
                 {visibleNotifs.length > 0 && (
                   <span style={{ position: 'absolute', top: 0, right: 0, background: C.red, color: C.white, fontSize: 9, fontWeight: 800, borderRadius: 10, minWidth: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 3px' }}>
                     {visibleNotifs.length}
@@ -385,7 +386,7 @@ export default function DashboardShell({ children, profile }: { children: React.
                           {Date.now() - n.firstSeen < 10 * 60 * 1000 && <span style={{ marginLeft: 6, fontSize: 8, fontWeight: 800, color: C.white, background: C.accent, borderRadius: 8, padding: '1px 5px' }}>NEW</span>}
                           <div style={{ fontSize: 12, color: C.dark, marginTop: 2 }}>{n.text}</div>
                         </a>
-                        <button onClick={() => clearNotif([notifKey(n)])} aria-label="Clear notification" title="Clear" style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.gray, fontSize: 14, padding: '8px 12px' }}>✕</button>
+                        <button onClick={() => clearNotif([notifKey(n)])} aria-label="Clear notification" title="Clear" style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.gray, fontSize: 14, padding: '8px 12px' }}><Ic n="x"/></button>
                       </div>
                     ))
                   )}
@@ -400,7 +401,7 @@ export default function DashboardShell({ children, profile }: { children: React.
             {!perms.loading && !perms.canEdit && (
               <span style={{ padding: '4px 12px', borderRadius: 20, background: 'rgba(37,99,235,0.1)', border: '1px solid rgba(37,99,235,0.3)', color: '#2563eb', fontSize: 10, fontWeight: 700, letterSpacing: 1 }}>VIEW ONLY</span>
             )}
-            <span style={{ padding: '4px 14px', borderRadius: 20, background: `${C.accent}18`, border: `1px solid ${C.accent}44`, color: C.accent, fontSize: 11, fontWeight: 700, letterSpacing: 1 }}>● LIVE DATA</span>
+            <span style={{ padding: '4px 14px', borderRadius: 20, background: `${C.accent}18`, border: `1px solid ${C.accent}44`, color: C.accent, fontSize: 11, fontWeight: 700, letterSpacing: 1 }}><Ic n="dot" sp/>LIVE DATA</span>
           </div>
         </div>
         {/* Page Content */}

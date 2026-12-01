@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback, useRef } from 'react'
+import Ic from '@/components/Icon'
 import { computeDueDate, isInvoiceOverdue, dueDateNote } from '@/lib/paymentTerms'
 import PaymentTermsField from '@/components/PaymentTermsField'
 import { INVOICE_COLS } from '@/lib/listColumns'
@@ -556,7 +557,7 @@ export default function InvoicesPage() {
                   <span style={{ flex: 1 }} />
                   <button onClick={() => viewInvoice(si)} style={{ padding: '5px 12px', fontSize: 10, fontWeight: 700, background: `${C.accent}18`, border: `1px solid ${C.accent}44`, color: C.accent, borderRadius: 5, cursor: 'pointer' }}>View</button>
                   {canEdit && <button onClick={() => openEdit(si)} style={{ padding: '5px 12px', fontSize: 10, fontWeight: 700, background: `${C.blue}18`, border: `1px solid ${C.blue}44`, color: C.blue, borderRadius: 5, cursor: 'pointer' }}>Edit</button>}
-                  <button onClick={() => setRowSel(null)} style={{ padding: '5px 9px', fontSize: 10, fontWeight: 700, background: 'none', border: 'none', color: C.gray, cursor: 'pointer' }}>✕ Clear</button>
+                  <button onClick={() => setRowSel(null)} style={{ padding: '5px 9px', fontSize: 10, fontWeight: 700, background: 'none', border: 'none', color: C.gray, cursor: 'pointer' }}><Ic n="x" sp/>Clear</button>
                 </div>
               )
             })()}
@@ -595,10 +596,10 @@ export default function InvoicesPage() {
             </div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={currentPage <= 1}
-                style={{ padding: '6px 14px', fontSize: 11, fontWeight: 700, background: currentPage <= 1 ? C.lightGray : `${C.accent}18`, border: `1px solid ${currentPage <= 1 ? C.lightGray : C.accent + '44'}`, color: currentPage <= 1 ? C.gray : C.accent, borderRadius: 6, cursor: currentPage <= 1 ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}>← Prev</button>
+                style={{ padding: '6px 14px', fontSize: 11, fontWeight: 700, background: currentPage <= 1 ? C.lightGray : `${C.accent}18`, border: `1px solid ${currentPage <= 1 ? C.lightGray : C.accent + '44'}`, color: currentPage <= 1 ? C.gray : C.accent, borderRadius: 6, cursor: currentPage <= 1 ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}><Ic n="arrow-left" sp/>Prev</button>
               <span style={{ fontSize: 11, color: C.gray, fontWeight: 700 }}>Page {currentPage} of {pageCount}</span>
               <button onClick={() => setPage(p => Math.min(pageCount, p + 1))} disabled={currentPage >= pageCount}
-                style={{ padding: '6px 14px', fontSize: 11, fontWeight: 700, background: currentPage >= pageCount ? C.lightGray : `${C.accent}18`, border: `1px solid ${currentPage >= pageCount ? C.lightGray : C.accent + '44'}`, color: currentPage >= pageCount ? C.gray : C.accent, borderRadius: 6, cursor: currentPage >= pageCount ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}>Next →</button>
+                style={{ padding: '6px 14px', fontSize: 11, fontWeight: 700, background: currentPage >= pageCount ? C.lightGray : `${C.accent}18`, border: `1px solid ${currentPage >= pageCount ? C.lightGray : C.accent + '44'}`, color: currentPage >= pageCount ? C.gray : C.accent, borderRadius: 6, cursor: currentPage >= pageCount ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
             </div>
           </div>
         )}
@@ -614,7 +615,7 @@ export default function InvoicesPage() {
             <div style={{ background: C.white, borderRadius: 14, width: '100%', maxWidth: 780, maxHeight: '92vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
               <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '16px 24px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ color: C.white, fontSize: 16, fontWeight: 900, letterSpacing: 1.5 }}>INVOICE — {showPrint.id}</div>
-                <button onClick={() => setShowPrint(null)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}>✕</button>
+                <button onClick={() => setShowPrint(null)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}><Ic n="x"/></button>
               </div>
               <div style={{ padding: 24 }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 16, background: '#f9fbf9', borderRadius: 8, padding: '14px 18px' }}>
@@ -639,7 +640,7 @@ export default function InvoicesPage() {
                     if (it.kind === 'material') return <tr key={i} style={{ background: '#fbfdfb' }}>
                       <td></td><td colSpan={2} style={{ padding: '5px 12px 5px 26px', fontStyle: 'italic', color: C.gray, fontSize: 11 }}>
                         {it.description}{it.dimension && <span style={{ color: C.blue }}> — {it.dimension}</span>}
-                        {it.show_on_export && <span style={{ marginLeft: 8, fontSize: 9, fontWeight: 700, color: C.accent }}>✓ on export</span>}
+                        {it.show_on_export && <span style={{ marginLeft: 8, fontSize: 9, fontWeight: 700, color: C.accent }}><Ic n="check" sp/>on export</span>}
                       </td>
                       <td></td><td></td><td></td></tr>
                     n++
@@ -661,7 +662,7 @@ export default function InvoicesPage() {
                 {showPrint.notes && <div style={{ padding: '10px 14px', background: `${C.accent}08`, borderRadius: 6, fontSize: 11, color: C.gray, marginTop: 8 }}><b>Notes:</b> {showPrint.notes}</div>}
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
                   <button onClick={() => setShowPrint(null)} style={{ padding: '9px 18px', fontSize: 11, fontWeight: 800, border: `2px solid ${C.accent}`, background: 'transparent', color: C.accent, borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit', textTransform: 'uppercase', letterSpacing: 1 }}>Close</button>
-                  <button onClick={() => printInvoice(showPrint, sorted)} style={{ padding: '9px 22px', fontSize: 11, fontWeight: 800, background: `linear-gradient(135deg,${C.accent},${C.midGreen})`, border: 'none', color: C.white, borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit', textTransform: 'uppercase', letterSpacing: 1 }}>🖨 Print / Export</button>
+                  <button onClick={() => printInvoice(showPrint, sorted)} style={{ padding: '9px 22px', fontSize: 11, fontWeight: 800, background: `linear-gradient(135deg,${C.accent},${C.midGreen})`, border: 'none', color: C.white, borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit', textTransform: 'uppercase', letterSpacing: 1 }}><Ic n="print" sp/>Print / Export</button>
                 </div>
               </div>
             </div>
@@ -676,7 +677,7 @@ export default function InvoicesPage() {
             <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '18px 24px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div><div style={{ color: C.accent, fontSize: 10, fontWeight: 700, letterSpacing: 2 }}>GEMMN IRFE</div>
                 <div style={{ color: C.white, fontSize: 16, fontWeight: 900, letterSpacing: 1.5, textTransform: 'uppercase' }}>{selected ? 'Edit Invoice' : 'New Invoice'}</div></div>
-              <button onClick={() => setShowModal(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}>✕</button>
+              <button onClick={() => setShowModal(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}><Ic n="x"/></button>
             </div>
             <div style={{ padding: 24 }}>
 
@@ -690,7 +691,7 @@ export default function InvoicesPage() {
                     style={{ width: '100%', padding: '9px 12px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 13, fontFamily: 'inherit', color: C.dark, background: selected ? '#f4f7f5' : '#fafcfb', boxSizing: 'border-box', outline: 'none' }} />
                   {!selected && form.id && (
                     <div style={{ fontSize: 10, marginTop: 5, fontWeight: 700, color: checkingId ? C.gray : (idAvailable ? C.accent : C.red) }}>
-                      {checkingId ? 'Checking…' : (idAvailable ? '✓ Available' : '⚠ Already taken')}
+                      {checkingId ? 'Checking…' : (idAvailable ? <><Ic n="check" sp/>{'Available'}</> : <><Ic n="alert" sp/>{'Already taken'}</>)}
                     </div>
                   )}
                 </div>
@@ -776,7 +777,7 @@ export default function InvoicesPage() {
                     f('cr_number')(v)
                     if (v.trim()) f('status')('Paid')
                   }} onFocus={e=>e.target.select()} onBlur={e=>{if(!e.target.value.trim()) f('cr_number')('N/A')}} style={{ width: '100%', padding: '9px 12px', border: `1.5px solid ${form.cr_number ? C.accent : C.lightGray}`, borderRadius: 6, fontSize: 13, fontFamily: 'inherit', boxSizing: 'border-box', background: form.cr_number ? `${C.accent}08` : '#fafcfb' }} />
-                  {form.cr_number && <div style={{ fontSize: 10, marginTop: 5, fontWeight: 700, color: C.accent }}>✓ Status auto-set to Paid</div>}
+                  {form.cr_number && <div style={{ fontSize: 10, marginTop: 5, fontWeight: 700, color: C.accent }}><Ic n="check" sp/>Status auto-set to Paid</div>}
                 </div>
               </div>
 
@@ -815,22 +816,22 @@ export default function InvoicesPage() {
                     ? <>
                         <img src={form.signature_data} style={{ height: 50, background: '#fafcfb', border: `1px solid ${C.lightGray}`, borderRadius: 4 }} />
                         <span style={{ fontSize: 11, color: C.gray, flex: 1 }}>Signature attached — will appear above the name on the printed document</span>
-                        <button onClick={() => f('signature_data')(null)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '5px 9px', cursor: 'pointer', fontWeight: 900, fontSize: 11 }}>✕</button>
+                        <button onClick={() => f('signature_data')(null)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '5px 9px', cursor: 'pointer', fontWeight: 900, fontSize: 11 }}><Ic n="x"/></button>
                       </>
-                    : <span style={{ fontSize: 10, color: C.gray }}>💡 Drag &amp; drop a signature image here, or click and press <b>Ctrl+V</b> to paste it.</span>}
+                    : <span style={{ fontSize: 10, color: C.gray }}><Ic n="tip" sp/>Drag &amp; drop a signature image here, or click and press <b>Ctrl+V</b> to paste it.</span>}
                 </div>
                 {(() => {
                   const sg = signatories.find(s => (s.name || '').toUpperCase() === (form.prepared_by || '').toUpperCase())
                   if (!sg || !canEdit) return null
                   const same = (sg.signature_data || null) === (form.signature_data || null)
-                  if (same) return sg.signature_data ? <div style={{ fontSize: 10, color: C.accent, marginTop: 4 }}>✓ Saved as {sg.name}&apos;s signature</div> : null
+                  if (same) return sg.signature_data ? <div style={{ fontSize: 10, color: C.accent, marginTop: 4 }}><Ic n="check" sp/>Saved as {sg.name}&apos;s signature</div> : null
                   return (
                     <div style={{ display: 'flex', gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
                       {form.signature_data && <button type="button" onClick={async () => {
                         const { error } = await supabase.from('signatories').update({ signature_data: form.signature_data }).eq('id', sg.id)
                         if (error) { alert(error.message); return }
                         await fetchSignatories()
-                      }} style={{ padding: '5px 10px', fontSize: 10, fontWeight: 700, color: C.accent, background: `${C.accent}12`, border: `1px solid ${C.accent}44`, borderRadius: 6, cursor: 'pointer' }}>💾 Save as {sg.name}&apos;s signature</button>}
+                      }} style={{ padding: '5px 10px', fontSize: 10, fontWeight: 700, color: C.accent, background: `${C.accent}12`, border: `1px solid ${C.accent}44`, borderRadius: 6, cursor: 'pointer' }}><Ic n="save" sp/>Save as {sg.name}&apos;s signature</button>}
                       {sg.signature_data && <button type="button" onClick={() => f('signature_data')(sg.signature_data)} style={{ padding: '5px 10px', fontSize: 10, fontWeight: 700, color: C.blue, background: `${C.blue}12`, border: `1px solid ${C.blue}44`, borderRadius: 6, cursor: 'pointer' }}>Use saved signature</button>}
                     </div>
                   )
@@ -858,7 +859,7 @@ export default function InvoicesPage() {
               <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.5, color: C.gray, textTransform: 'uppercase', margin: '10px 0' }}>Line Items</div>
               <div ref={pasteRef} tabIndex={0} onPaste={handlePaste}
                 style={{ border: `1.5px dashed ${C.lightGray}`, borderRadius: 8, padding: 12, marginBottom: 10, outline: 'none' }}>
-                <div style={{ fontSize: 10, color: C.gray, marginBottom: 10 }}>💡 Click here then press <b>Ctrl+V</b> to paste a screenshot directly as a reference image — no file attachment needed.</div>
+                <div style={{ fontSize: 10, color: C.gray, marginBottom: 10 }}><Ic n="tip" sp/>Click here then press <b>Ctrl+V</b> to paste a screenshot directly as a reference image — no file attachment needed.</div>
                 {items.map((item, idx) => {
                   if (item.kind === 'image') return (
                     <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, background: '#f8faf9', borderRadius: 8, padding: 8 }}>
@@ -869,28 +870,28 @@ export default function InvoicesPage() {
                         <span style={{ fontSize: 11, fontWeight: 800, color: C.darkGreen, width: 42, textAlign: 'right' }}>{Number(item.image_scale) || 100}%</span>
                         <button type="button" onClick={() => updateItem(idx, 'image_scale', 100)} title="Reset to 100%" style={{ fontSize: 10, padding: '3px 7px', border: `1px solid ${C.lightGray}`, borderRadius: 4, background: C.white, color: C.gray, cursor: 'pointer' }}>100%</button>
                       </div>
-                      <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '6px 10px', cursor: 'pointer', fontWeight: 900 }}>✕</button>
+                      <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '6px 10px', cursor: 'pointer', fontWeight: 900 }}><Ic n="x"/></button>
                     </div>
                   )
                   if (item.kind === 'note') return (
                     <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 6, paddingLeft: 32 }}>
                       <span style={{ fontSize: 9, fontWeight: 800, color: C.gray, letterSpacing: 1, paddingTop: 8 }}>INFO</span>
                       <textarea value={item.description || ''} rows={1} onChange={e => updateItem(idx, 'description', e.target.value)} placeholder="Additional information (prints indented, small font)" style={{ flex: 1, padding: '5px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 10, fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' }} />
-                      <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '5px 8px', cursor: 'pointer', fontWeight: 900, fontSize: 11 }}>✕</button>
+                      <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '5px 8px', cursor: 'pointer', fontWeight: 900, fontSize: 11 }}><Ic n="x"/></button>
                     </div>
                   )
                   if (item.kind === 'scope') return (
                     <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, background: `${C.blue}0d`, border: `1.5px solid ${C.blue}44`, borderRadius: 8, padding: 8 }}>
                       <span style={{ fontSize: 10, fontWeight: 800, color: C.blue, letterSpacing: 1, whiteSpace: 'nowrap' }}>SCOPE</span>
                       <input list="scope-presets" value={item.description || ''} onFocus={e => e.target.select()} onChange={e => updateItem(idx, 'description', e.target.value)} placeholder='e.g. Scope of Work / Fabrication of … / Repair of …' style={{ flex: 1, padding: '8px 10px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', boxSizing: 'border-box' }} />
-                      <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '7px 9px', cursor: 'pointer', fontWeight: 900, fontSize: 12 }}>✕</button>
+                      <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '7px 9px', cursor: 'pointer', fontWeight: 900, fontSize: 12 }}><Ic n="x"/></button>
                     </div>
                   )
                   if (item.kind === 'material') {
                     return (
                       <div key={idx} style={{ marginBottom: 8, paddingLeft: 10 }}>
                         <div style={{ display: 'grid', gridTemplateColumns: '20px 2fr 1.3fr 1fr 1fr 1.5fr auto', gap: 8, alignItems: 'center' }}>
-                          <span style={{ color: C.gray, fontSize: 11 }}>↳</span>
+                          <span style={{ color: C.gray, fontSize: 11 }}><Ic n="sub-row"/></span>
                           <input value={item.description} onChange={e => updateItem(idx, 'description', e.target.value)} onFocus={e=>e.target.select()} placeholder="Material description" style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontStyle: 'italic', boxSizing: 'border-box' }} />
                           <input value={item.dimension || ''} onChange={e => updateItem(idx, 'dimension', e.target.value.toUpperCase())} onFocus={e=>e.target.select()} onBlur={e=>{if(!e.target.value.trim()) updateItem(idx, 'dimension', 'N/A')}} style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, boxSizing: 'border-box' }} />
                           <input type="number" value={item.qty} onChange={e => updateItem(idx, 'qty', e.target.value)} onFocus={e=>e.target.select()} onBlur={e=>{if(!e.target.value.trim()) updateItem(idx, 'qty', '0')}} required style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, boxSizing: 'border-box' }} />
@@ -899,7 +900,7 @@ export default function InvoicesPage() {
                             {UNIT_OPTIONS.map(u => <option key={u} value={u}>{u}</option>)}
                           </select>
                           <input type="number" value={item.price} onChange={e => updateItem(idx, 'price', e.target.value)} onFocus={e=>e.target.select()} onBlur={e=>{if(!e.target.value.trim()) updateItem(idx, 'price', '0')}} required style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, boxSizing: 'border-box' }} />
-                          <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '7px 9px', cursor: 'pointer', fontWeight: 900, fontSize: 12 }}>✕</button>
+                          <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '7px 9px', cursor: 'pointer', fontWeight: 900, fontSize: 12 }}><Ic n="x"/></button>
                         </div>
                         <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, marginLeft: 28, fontSize: 10, color: C.gray, cursor: 'pointer' }}>
                           <input type="checkbox" checked={!!item.show_on_export} onChange={e => updateItem(idx, 'show_on_export', e.target.checked)} />
@@ -920,11 +921,11 @@ export default function InvoicesPage() {
                           {UNIT_OPTIONS.map(u => <option key={u} value={u}>{u}</option>)}
                         </select>
                         <input type="number" value={item.price} onChange={e => updateItem(idx, 'price', e.target.value)} onFocus={e=>e.target.select()} onBlur={e=>{if(!e.target.value.trim()) updateItem(idx, 'price', '0')}} style={{ width: '100%', padding: '8px 10px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, boxSizing: 'border-box' }} />
-                        <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '8px 10px', cursor: 'pointer', fontWeight: 900, fontSize: 12 }}>✕</button>
+                        <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '8px 10px', cursor: 'pointer', fontWeight: 900, fontSize: 12 }}><Ic n="x"/></button>
                       </div>
                       <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 6, paddingLeft: 32 }}>
                         {canEdit && <button onClick={() => addNoteFor(idx)} title="Add an indented, small-font information row after the description" style={{ background: `${C.blue}12`, border: `1px solid ${C.blue}44`, color: C.blue, borderRadius: 6, padding: '6px 9px', cursor: 'pointer', fontWeight: 700, fontSize: 10, whiteSpace: 'nowrap' }}>+ Info row</button>}
-                        {canEdit && <button onClick={() => addScopeAt(idx)} title="Insert a scope-of-work heading row above this item" style={{ background: `${C.blue}12`, border: `1px solid ${C.blue}44`, color: C.blue, borderRadius: 6, padding: '6px 9px', cursor: 'pointer', fontWeight: 700, fontSize: 10, whiteSpace: 'nowrap' }}>↥ Scope row</button>}
+                        {canEdit && <button onClick={() => addScopeAt(idx)} title="Insert a scope-of-work heading row above this item" style={{ background: `${C.blue}12`, border: `1px solid ${C.blue}44`, color: C.blue, borderRadius: 6, padding: '6px 9px', cursor: 'pointer', fontWeight: 700, fontSize: 10, whiteSpace: 'nowrap' }}><Ic n="insert-up" sp/>Scope row</button>}
                       </div>
                     </div>
                   )

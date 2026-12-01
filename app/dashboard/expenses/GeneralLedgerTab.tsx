@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
+import Ic from '@/components/Icon'
 import { INVOICE_SELECT } from '@/lib/listColumns'
 import { createClient } from '@/lib/supabase'
 import { fetchAll as fetchAllPages } from '@/lib/fetchAll'
@@ -228,8 +229,8 @@ export default function GeneralLedgerTab() {
           <label style={{ fontSize: 11, color: C.gray, fontWeight: 700 }}>From <input type="date" value={from} onChange={e => setFrom(e.target.value)} style={input} /></label>
           <label style={{ fontSize: 11, color: C.gray, fontWeight: 700 }}>To <input type="date" value={to} onChange={e => setTo(e.target.value)} style={input} /></label>
           {(from || to) && <button onClick={() => { setFrom(''); setTo('') }} style={{ ...input, cursor: 'pointer', background: 'transparent' }}>Clear</button>}
-          {blocks !== null && <button onClick={runVerify} disabled={verifying} style={{ ...input, cursor: 'pointer', fontWeight: 800, color: C.purple, borderColor: C.purple }}>{verifying ? 'Verifying…' : '⛓ Verify chain'}</button>}
-          <button onClick={exportCsv} style={{ ...input, cursor: 'pointer', fontWeight: 800, color: C.darkGreen }}>⬇ CSV</button>
+          {blocks !== null && <button onClick={runVerify} disabled={verifying} style={{ ...input, cursor: 'pointer', fontWeight: 800, color: C.purple, borderColor: C.purple }}>{verifying ? 'Verifying…' : <><Ic n="chain" sp/>{'Verify chain'}</>}</button>}
+          <button onClick={exportCsv} style={{ ...input, cursor: 'pointer', fontWeight: 800, color: C.darkGreen }}><Ic n="download" sp/>CSV</button>
         </div>
 
         {blocks === null && (
@@ -240,8 +241,8 @@ export default function GeneralLedgerTab() {
         {verify && (
           <div style={{ background: verify.ok ? '#dcfce7' : '#fee2e2', color: verify.ok ? '#166534' : '#991b1b', borderRadius: 8, padding: '10px 14px', fontSize: 12, marginBottom: 12 }}>
             {verify.ok
-              ? <>✓ Chain intact — {blocks?.length ?? 0} blocks checked at {verify.at}. Every record still matches what was sealed.</>
-              : <><b>✗ {verify.problems.length} problem{verify.problems.length === 1 ? '' : 's'} found</b> (checked {verify.at}):
+              ? <><Ic n="check" sp/>Chain intact — {blocks?.length ?? 0} blocks checked at {verify.at}. Every record still matches what was sealed.</>
+              : <><b><Ic n="x" sp/>{verify.problems.length} problem{verify.problems.length === 1 ? '' : 's'} found</b> (checked {verify.at}):
                   <ul style={{ margin: '6px 0 0 18px' }}>{verify.problems.slice(0, 8).map((pb: any, i: number) => <li key={i}>{pb.ref_table ? `${pb.ref_table} ${pb.ref_id}: ` : ''}{pb.problem}</li>)}</ul></>}
           </div>
         )}
@@ -266,7 +267,7 @@ export default function GeneralLedgerTab() {
                     <tr key={i}>
                       <td style={{ ...td, whiteSpace: 'nowrap' }}>{l.date}</td>
                       <td style={{ ...td, fontWeight: 700, color: C.darkGreen, whiteSpace: 'nowrap' }}>{l.ref}</td>
-                      <td style={td}>{l.particulars}{blocks !== null && isUntraced(l) && <span title="No source record or document behind this entry" style={{ marginLeft: 6, color: C.red, fontWeight: 800 }}>⚠ untraced</span>}</td>
+                      <td style={td}>{l.particulars}{blocks !== null && isUntraced(l) && <span title="No source record or document behind this entry" style={{ marginLeft: 6, color: C.red, fontWeight: 800 }}><Ic n="alert" sp/>untraced</span>}</td>
                       <td style={{ ...td, whiteSpace: 'nowrap', color: C.gray, fontSize: 11 }}>{l.po || '—'}</td>
                       <td style={{ ...td, paddingLeft: l.credit ? 32 : 12, color: l.credit ? C.gray : C.dark }}>{l.account}</td>
                       <td style={{ ...td, ...num }}>{money(l.debit)}</td>
@@ -276,7 +277,7 @@ export default function GeneralLedgerTab() {
                           const b = chain.byKey[l.key]?.[0]
                           if (!b) return <span style={{ color: C.gray }}>—</span>
                           const n = chain.byKey[l.key].length
-                          return <button onClick={() => setTraceKey(l.key)} title="Trace this entry" style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.purple, fontWeight: 800, fontSize: 11, fontFamily: 'monospace' }}>⛓ #{b.seq} · {b.hash.slice(0, 8)}{n > 1 ? ` · ${n - 1} edit${n > 2 ? 's' : ''}` : ''}</button>
+                          return <button onClick={() => setTraceKey(l.key)} title="Trace this entry" style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.purple, fontWeight: 800, fontSize: 11, fontFamily: 'monospace' }}><Ic n="chain" sp/>#{b.seq} · {b.hash.slice(0, 8)}{n > 1 ? ` · ${n - 1} edit${n > 2 ? 's' : ''}` : ''}</button>
                         })()}
                       </td>
                     </tr>
@@ -329,7 +330,7 @@ export default function GeneralLedgerTab() {
         )}
 
         <div style={{ fontSize: 10, color: C.gray, marginTop: 12, lineHeight: 1.5 }}>
-          Built automatically from existing records — invoices and collections (receivables), supplier invoices and payments (payables), expenses, and the bank ledger. Nothing is entered twice; each event is shown as a balanced debit/credit pair. Each entry is sealed in a hash chain (⛓): every block records the earlier records it came from and the previous block's hash, so edits and deletions leave a visible trail and can't be made quietly.
+          Built automatically from existing records — invoices and collections (receivables), supplier invoices and payments (payables), expenses, and the bank ledger. Nothing is entered twice; each event is shown as a balanced debit/credit pair. Each entry is sealed in a hash chain (<Ic n="chain"/>): every block records the earlier records it came from and the previous block's hash, so edits and deletions leave a visible trail and can't be made quietly.
         </div>
       </div>
       {traceKey && <TraceModal startKey={traceKey} chain={chain} onClose={() => setTraceKey(null)} />}
@@ -389,8 +390,8 @@ function TraceModal({ startKey, chain, onClose }: { startKey: string; chain: { b
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 }}>
       <div style={{ background: 'white', borderRadius: 12, width: '100%', maxWidth: 640, maxHeight: '88vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <div style={{ background: C.dark, color: 'white', padding: '15px 20px', display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ fontWeight: 900 }}>⛓ Trace — {TABLE_LABEL[tbl] || tbl} {rest}</span>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer' }}>✕</button>
+          <span style={{ fontWeight: 900 }}><Ic n="chain" sp/>Trace — {TABLE_LABEL[tbl] || tbl} {rest}</span>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer' }}><Ic n="x"/></button>
         </div>
         <div style={{ padding: 20, overflowY: 'auto' }}>
           <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.5, color: C.gray, textTransform: 'uppercase', marginBottom: 8 }}>Came from</div>
@@ -399,7 +400,7 @@ function TraceModal({ startKey, chain, onClose }: { startKey: string; chain: { b
 
           <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.5, color: C.gray, textTransform: 'uppercase', margin: '14px 0 8px' }}>This entry</div>
           {node(start || null, tbl, rest, 0, 'self', C.accent)}
-          {start && (chain.byKey[startKey] || []).slice(1).map((b, i) => <div key={i} style={{ fontSize: 11, color: C.amber, marginLeft: 18, marginBottom: 4 }}>✎ {b.block_type} sealed as block #{b.seq}</div>)}
+          {start && (chain.byKey[startKey] || []).slice(1).map((b, i) => <div key={i} style={{ fontSize: 11, color: C.amber, marginLeft: 18, marginBottom: 4 }}><Ic n="edit" sp/>{b.block_type} sealed as block #{b.seq}</div>)}
           {start && <div style={{ fontSize: 10, color: C.gray, fontFamily: 'monospace', wordBreak: 'break-all', marginTop: 6 }}>prev {start.prev_hash.slice(0, 24)}… → hash {start.hash}</div>}
 
           <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.5, color: C.gray, textTransform: 'uppercase', margin: '16px 0 8px' }}>Led to</div>

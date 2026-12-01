@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback, useRef } from 'react'
+import Ic from '@/components/Icon'
 import { SkeletonPanel } from '@/components/Skeleton'
 import { createClient } from '@/lib/supabase'
 import { fetchAll as fetchAllPages } from '@/lib/fetchAll'
@@ -243,7 +244,7 @@ export default function ResourcesPage(){
     <div>
       {/* KPI cards */}
       <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:14,marginBottom:22}}>
-        {([['Available',counts['Available'],C.accent,'⚙'],['In Use',counts['In Use'],C.blue,'🔧'],['Maintenance',counts['Maintenance'],C.amber,'🛠'],['Retired',counts['Retired'],C.red,'📦']] as any[]).map(([l,v,c,ic])=>(
+        {([['Available',counts['Available'],C.accent,<Ic n="cog"/>],['In Use',counts['In Use'],C.blue,<Ic n="wrench"/>],['Maintenance',counts['Maintenance'],C.amber,<Ic n="hammer"/>],['Retired',counts['Retired'],C.red,<Ic n="package"/>]] as any[]).map(([l,v,c,ic])=>(
           <div key={l} style={{background:C.white,borderRadius:12,padding:'18px 22px',boxShadow:'0 2px 16px rgba(0,0,0,0.07)',borderTop:`4px solid ${c}`,display:'flex',alignItems:'center',gap:16}}>
             <div style={{width:48,height:48,borderRadius:10,background:`${c}18`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,flexShrink:0}}>{ic}</div>
             <div>
@@ -257,7 +258,7 @@ export default function ResourcesPage(){
       {/* Maintenance alert */}
       {needsMaint.length>0&&(
         <div style={{background:`${C.amber}0a`,border:`1.5px solid ${C.amber}33`,borderRadius:12,padding:'14px 20px',marginBottom:18}}>
-          <div style={{fontSize:11,fontWeight:800,color:C.amber,letterSpacing:1,textTransform:'uppercase',marginBottom:8}}>🛠 Maintenance Due (&gt;180 days)</div>
+          <div style={{fontSize:11,fontWeight:800,color:C.amber,letterSpacing:1,textTransform:'uppercase',marginBottom:8}}><Ic n="hammer" sp/>Maintenance Due (&gt;180 days)</div>
           <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
             {needsMaint.map(e=>(
               <span key={e.id} style={{padding:'4px 12px',borderRadius:20,background:`${C.amber}18`,border:`1px solid ${C.amber}44`,color:C.amber,fontSize:11,fontWeight:700}}>
@@ -316,7 +317,7 @@ export default function ResourcesPage(){
                   {loan && (
                     <div onClick={e=>e.stopPropagation()} style={{padding:'10px 16px',background:loan.status==='Fully Paid'?`${C.accent}0a`:`${C.amber}0a`,borderBottom:`1px solid ${C.lightGray}`,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
                       <div>
-                        <span style={{fontSize:10,fontWeight:800,color:loan.status==='Fully Paid'?C.accent:C.amber}}>{loan.status==='Fully Paid'?'✓ Fully Paid':`Financing — ${fmt(loan.balance)} left`}</span>
+                        <span style={{fontSize:10,fontWeight:800,color:loan.status==='Fully Paid'?C.accent:C.amber}}>{loan.status==='Fully Paid'?<><Ic n="check" sp/>{'Fully Paid'}</>:`Financing — ${fmt(loan.balance)} left`}</span>
                         {loan.vendor && <div style={{fontSize:9,color:C.gray,marginTop:1}}>via {loan.vendor}</div>}
                       </div>
                       <button onClick={()=>openLoanHistory(loan)} style={{padding:'3px 9px',fontSize:9,fontWeight:700,background:`${C.blue}18`,border:`1px solid ${C.blue}44`,color:C.blue,borderRadius:4,cursor:'pointer'}}>History</button>
@@ -347,7 +348,7 @@ export default function ResourcesPage(){
                       <span style={{fontSize:11,color:C.gray}}>Last Maintenance</span>
                       <div style={{textAlign:'right'}}>
                         <div style={{fontSize:11,fontWeight:700,color:C.dark}}>{eq.last_maintenance||'Not recorded'}</div>
-                        {days!==null&&<div style={{fontSize:10,color:maintColor,fontWeight:700}}>{days} days ago{days>180?' ⚠':''}</div>}
+                        {days!==null&&<div style={{fontSize:10,color:maintColor,fontWeight:700}}>{days} days ago{days>180?<>{' '}<Ic n="alert"/></>:''}</div>}
                       </div>
                     </div>
                   </div>
@@ -388,9 +389,9 @@ export default function ResourcesPage(){
           </div>
           {eqPageCount>1&&(
             <div style={{display:'flex',justifyContent:'center',alignItems:'center',gap:10,marginTop:20}}>
-              <button onClick={()=>{setEqPage(p=>Math.max(1,p-1));window.scrollTo({top:0,behavior:'smooth'})}} disabled={eqCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:eqCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:eqCurrentPage===1?'default':'pointer'}}>← Prev</button>
+              <button onClick={()=>{setEqPage(p=>Math.max(1,p-1));window.scrollTo({top:0,behavior:'smooth'})}} disabled={eqCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:eqCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:eqCurrentPage===1?'default':'pointer'}}><Ic n="arrow-left" sp/>Prev</button>
               <span style={{fontSize:11,fontWeight:700,color:C.gray}}>Page {eqCurrentPage} of {eqPageCount}</span>
-              <button onClick={()=>{setEqPage(p=>Math.min(eqPageCount,p+1));window.scrollTo({top:0,behavior:'smooth'})}} disabled={eqCurrentPage===eqPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:eqCurrentPage===eqPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:eqCurrentPage===eqPageCount?'default':'pointer'}}>Next →</button>
+              <button onClick={()=>{setEqPage(p=>Math.min(eqPageCount,p+1));window.scrollTo({top:0,behavior:'smooth'})}} disabled={eqCurrentPage===eqPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:eqCurrentPage===eqPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:eqCurrentPage===eqPageCount?'default':'pointer'}}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
             </div>
           )}
         </>}
@@ -403,7 +404,7 @@ export default function ResourcesPage(){
             <div style={{background:`linear-gradient(135deg,${C.dark},${C.darkGreen})`,padding:'18px 24px',borderRadius:'14px 14px 0 0',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
               <div><div style={{color:C.accent,fontSize:10,fontWeight:700,letterSpacing:2}}>GEMMN IRFE</div>
               <div style={{color:C.white,fontSize:16,fontWeight:900,letterSpacing:1.5,textTransform:'uppercase'}}>{selected?'Edit Equipment':'Add Equipment'}</div></div>
-              <button onClick={()=>setShowModal(false)} style={{background:'rgba(255,255,255,0.1)',border:'none',color:C.white,width:32,height:32,borderRadius:'50%',cursor:'pointer',fontSize:16}}>✕</button>
+              <button onClick={()=>setShowModal(false)} style={{background:'rgba(255,255,255,0.1)',border:'none',color:C.white,width:32,height:32,borderRadius:'50%',cursor:'pointer',fontSize:16}}><Ic n="x"/></button>
             </div>
             <div style={{padding:24}}>
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0 14px'}}>
@@ -422,8 +423,8 @@ export default function ResourcesPage(){
                 <div style={{marginBottom:14}}>
                   <label style={{fontSize:10,fontWeight:800,letterSpacing:1.5,color:C.gray,textTransform:'uppercase',display:'block',marginBottom:8}}>How was this acquired?</label>
                   <div style={{display:'flex',gap:8,marginBottom:acquisition==='financing'?12:0}}>
-                    <button onClick={()=>setAcquisition('cash')} style={{flex:1,padding:'9px',fontSize:11,fontWeight:800,borderRadius:6,border:`1.5px solid ${acquisition==='cash'?C.accent:C.lightGray}`,background:acquisition==='cash'?`${C.accent}12`:C.white,color:acquisition==='cash'?C.accent:C.gray,cursor:'pointer'}}>💵 Cash Purchase</button>
-                    <button onClick={()=>setAcquisition('financing')} style={{flex:1,padding:'9px',fontSize:11,fontWeight:800,borderRadius:6,border:`1.5px solid ${acquisition==='financing'?C.amber:C.lightGray}`,background:acquisition==='financing'?`${C.amber}12`:C.white,color:acquisition==='financing'?C.amber:C.gray,cursor:'pointer'}}>📄 Financing / Loan</button>
+                    <button onClick={()=>setAcquisition('cash')} style={{flex:1,padding:'9px',fontSize:11,fontWeight:800,borderRadius:6,border:`1.5px solid ${acquisition==='cash'?C.accent:C.lightGray}`,background:acquisition==='cash'?`${C.accent}12`:C.white,color:acquisition==='cash'?C.accent:C.gray,cursor:'pointer'}}><Ic n="cash" sp/>Cash Purchase</button>
+                    <button onClick={()=>setAcquisition('financing')} style={{flex:1,padding:'9px',fontSize:11,fontWeight:800,borderRadius:6,border:`1.5px solid ${acquisition==='financing'?C.amber:C.lightGray}`,background:acquisition==='financing'?`${C.amber}12`:C.white,color:acquisition==='financing'?C.amber:C.gray,cursor:'pointer'}}><Ic n="file" sp/>Financing / Loan</button>
                   </div>
                   {acquisition==='financing' && (
                     <div style={{background:`${C.amber}08`,border:`1px solid ${C.amber}33`,borderRadius:8,padding:12,display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
@@ -431,7 +432,7 @@ export default function ResourcesPage(){
                       <Field label="Installment per Cutoff (₱)" type="number" value={loanForm.installment_amount} onChange={(v:any)=>setLoanForm(p=>({...p,installment_amount:v}))}/>
                       <Field label="Vendor/Financier" value={loanForm.vendor} onChange={(v:any)=>setLoanForm(p=>({...p,vendor:v}))}/>
                       <Field label="Date Acquired" type="date" value={loanForm.date_acquired} onChange={(v:any)=>setLoanForm(p=>({...p,date_acquired:v}))}/>
-                      <div style={{gridColumn:'1/-1',fontSize:10,color:C.gray}}>💡 Record payments later through the Expenses module (category: "Equipment Financing") — the balance updates automatically.</div>
+                      <div style={{gridColumn:'1/-1',fontSize:10,color:C.gray}}><Ic n="tip" sp/>Record payments later through the Expenses module (category: "Equipment Financing") — the balance updates automatically.</div>
                     </div>
                   )}
                 </div>
@@ -442,7 +443,7 @@ export default function ResourcesPage(){
                 const color=days>180?C.red:days>90?C.amber:C.accent
                 return <div style={{background:`${color}0a`,border:`1px solid ${color}33`,borderRadius:8,padding:'10px 14px',marginBottom:14,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
                   <span style={{fontSize:11,color:C.gray}}>Days since last maintenance</span>
-                  <span style={{fontSize:13,fontWeight:900,color}}>{days} days {days>180?'⚠ Overdue':days>90?'⚠ Due soon':'✓ OK'}</span>
+                  <span style={{fontSize:13,fontWeight:900,color}}>{days} days {days>180?<><Ic n="alert" sp/>{'Overdue'}</>:days>90?<><Ic n="alert" sp/>{'Due soon'}</>:<><Ic n="check" sp/>{'OK'}</>}</span>
                 </div>
               })()}
 
@@ -461,21 +462,21 @@ export default function ResourcesPage(){
                       return (
                         <div key={a.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',border:`1px solid ${isCurrent?C.accent:C.lightGray}`,background:isCurrent?`${C.accent}0a`:'transparent',borderRadius:8,padding:'8px 12px',marginBottom:6}}>
                           <div>
-                            <div style={{fontSize:12,fontWeight:800,color:isCurrent?C.accent:C.dark}}>{a.po_number} {proj?.name && <span style={{fontWeight:600,color:C.gray}}>— {proj.name}</span>} {isCurrent && <span style={{fontSize:9,color:C.accent}}>● CURRENT</span>}</div>
+                            <div style={{fontSize:12,fontWeight:800,color:isCurrent?C.accent:C.dark}}>{a.po_number} {proj?.name && <span style={{fontWeight:600,color:C.gray}}>— {proj.name}</span>} {isCurrent && <span style={{fontSize:9,color:C.accent}}><Ic n="dot" sp/>CURRENT</span>}</div>
                             <div style={{fontSize:10,color:C.gray}}>{a.operator_name ? `Operator: ${a.operator_name} · ` : ''}{a.start_date}{a.end_date ? ` to ${a.end_date}` : ' (ongoing)'}</div>
                           </div>
                           <div style={{display:'flex',gap:6}}>
                             {isCurrent && canEdit && <button onClick={()=>endAssignment(a.id,selected.id)} style={{background:`${C.amber}18`,border:`1px solid ${C.amber}44`,color:C.amber,borderRadius:4,padding:'4px 9px',cursor:'pointer',fontSize:9,fontWeight:700}}>End Assignment</button>}
-                            {canEdit && <button onClick={()=>deleteAssignment(a.id,selected.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'4px 9px',cursor:'pointer',fontSize:9,fontWeight:700}}>✕</button>}
+                            {canEdit && <button onClick={()=>deleteAssignment(a.id,selected.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'4px 9px',cursor:'pointer',fontSize:9,fontWeight:700}}><Ic n="x"/></button>}
                           </div>
                         </div>
                       )
                     })}
                     {assignPageCount > 1 && (
                       <div style={{display:'flex',justifyContent:'center',alignItems:'center',gap:8,marginBottom:10}}>
-                        <button onClick={()=>setAssignPage(p=>Math.max(1,p-1))} disabled={assignCurrentPage===1} style={{padding:'5px 12px',borderRadius:6,border:`1.5px solid ${C.lightGray}`,background:C.white,color:assignCurrentPage===1?C.lightGray:C.dark,fontSize:10,fontWeight:700,cursor:assignCurrentPage===1?'default':'pointer'}}>← Prev</button>
+                        <button onClick={()=>setAssignPage(p=>Math.max(1,p-1))} disabled={assignCurrentPage===1} style={{padding:'5px 12px',borderRadius:6,border:`1.5px solid ${C.lightGray}`,background:C.white,color:assignCurrentPage===1?C.lightGray:C.dark,fontSize:10,fontWeight:700,cursor:assignCurrentPage===1?'default':'pointer'}}><Ic n="arrow-left" sp/>Prev</button>
                         <span style={{fontSize:10,fontWeight:700,color:C.gray}}>Page {assignCurrentPage} of {assignPageCount}</span>
-                        <button onClick={()=>setAssignPage(p=>Math.min(assignPageCount,p+1))} disabled={assignCurrentPage===assignPageCount} style={{padding:'5px 12px',borderRadius:6,border:`1.5px solid ${C.lightGray}`,background:C.white,color:assignCurrentPage===assignPageCount?C.lightGray:C.dark,fontSize:10,fontWeight:700,cursor:assignCurrentPage===assignPageCount?'default':'pointer'}}>Next →</button>
+                        <button onClick={()=>setAssignPage(p=>Math.min(assignPageCount,p+1))} disabled={assignCurrentPage===assignPageCount} style={{padding:'5px 12px',borderRadius:6,border:`1.5px solid ${C.lightGray}`,background:C.white,color:assignCurrentPage===assignPageCount?C.lightGray:C.dark,fontSize:10,fontWeight:700,cursor:assignCurrentPage===assignPageCount?'default':'pointer'}}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
                       </div>
                     )}
                     </>}
@@ -515,7 +516,7 @@ export default function ResourcesPage(){
           <div style={{background:C.white,borderRadius:14,width:'100%',maxWidth:480,maxHeight:'85vh',overflowY:'auto',boxShadow:'0 20px 60px rgba(0,0,0,0.3)'}}>
             <div style={{background:`linear-gradient(135deg,${C.dark},${C.darkGreen})`,padding:'18px 24px',borderRadius:'14px 14px 0 0',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
               <div style={{color:C.white,fontSize:15,fontWeight:900}}>Payment History — {loanHistoryFor.id}</div>
-              <button onClick={()=>setLoanHistoryFor(null)} style={{background:'rgba(255,255,255,0.1)',border:'none',color:C.white,width:32,height:32,borderRadius:'50%',cursor:'pointer',fontSize:16}}>✕</button>
+              <button onClick={()=>setLoanHistoryFor(null)} style={{background:'rgba(255,255,255,0.1)',border:'none',color:C.white,width:32,height:32,borderRadius:'50%',cursor:'pointer',fontSize:16}}><Ic n="x"/></button>
             </div>
             <div style={{padding:20}}>
               <div style={{background:`${C.accent}08`,borderRadius:8,padding:'10px 14px',marginBottom:14,display:'flex',justifyContent:'space-between'}}>
@@ -549,7 +550,7 @@ export default function ResourcesPage(){
           <div style={{background:C.white,borderRadius:14,width:'100%',maxWidth:420,boxShadow:'0 20px 60px rgba(0,0,0,0.3)'}}>
             <div style={{background:`linear-gradient(135deg,${C.dark},${C.darkGreen})`,padding:'18px 24px',borderRadius:'14px 14px 0 0',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
               <div style={{color:C.white,fontSize:15,fontWeight:900}}>Record Payment — {showLoanPayModal.id}</div>
-              <button onClick={()=>setShowLoanPayModal(null)} style={{background:'rgba(255,255,255,0.1)',border:'none',color:C.white,width:32,height:32,borderRadius:'50%',cursor:'pointer',fontSize:16}}>✕</button>
+              <button onClick={()=>setShowLoanPayModal(null)} style={{background:'rgba(255,255,255,0.1)',border:'none',color:C.white,width:32,height:32,borderRadius:'50%',cursor:'pointer',fontSize:16}}><Ic n="x"/></button>
             </div>
             <div style={{padding:20}}>
               <div style={{fontSize:12,color:C.gray,marginBottom:14}}>Balance: <b style={{color:C.dark}}>{fmt(showLoanPayModal.balance)}</b></div>

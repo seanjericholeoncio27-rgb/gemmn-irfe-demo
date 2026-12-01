@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback, Fragment } from 'react'
+import Ic from '@/components/Icon'
 import { SkeletonPanel } from '@/components/Skeleton'
 import { createClient } from '@/lib/supabase'
 import { fetchAll as fetchAllPages } from '@/lib/fetchAll'
@@ -701,7 +702,7 @@ function ModalShell({title,onClose,children,accentColor}:any){
         <div style={{background:`linear-gradient(135deg,${C.dark},${accentColor||C.darkGreen})`,padding:'18px 24px',borderRadius:'14px 14px 0 0',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
           <div><div style={{color:C.accent,fontSize:10,fontWeight:700,letterSpacing:2}}>GEMMN IRFE</div>
           <div style={{color:C.white,fontSize:16,fontWeight:900,letterSpacing:1.5,textTransform:'uppercase'}}>{title}</div></div>
-          <button onClick={onClose} style={{background:'rgba(255,255,255,0.1)',border:'none',color:C.white,width:32,height:32,borderRadius:'50%',cursor:'pointer',fontSize:16}}>✕</button>
+          <button onClick={onClose} style={{background:'rgba(255,255,255,0.1)',border:'none',color:C.white,width:32,height:32,borderRadius:'50%',cursor:'pointer',fontSize:16}}><Ic n="x"/></button>
         </div>
         <div style={{padding:24}}>{children}</div>
       </div>
@@ -1020,7 +1021,7 @@ export default function PayrollPage(){
       await fetchAttendance()
       const flagged = rows.filter(r => r.needs_review).length
       setImportStep('upload'); setImportMode('generic'); setBiometricParsed([]); setBiometricMapping({})
-      alert(`Imported ${rows.length} attendance record${rows.length === 1 ? '' : 's'}.${flagged ? `\n\n⚠ ${flagged} day${flagged === 1 ? '' : 's'} flagged for review — irregular punch pattern detected.` : ''}`)
+      alert(`Imported ${rows.length} attendance record${rows.length === 1 ? '' : 's'}.${flagged ? `\n\n${flagged} day${flagged === 1 ? '' : 's'} flagged for review — irregular punch pattern detected.` : ''}`)
     } catch (err: any) {
       alert(err.message)
     }
@@ -1767,7 +1768,7 @@ export default function PayrollPage(){
 
   const deleteCashAdvance = async (ca:any) => {
     const warning = Number(ca.balance) > 0
-      ? `⚠ This advance still has an outstanding balance of ${fmt(ca.balance)}. Deleting it erases that record entirely — this cannot be undone.\n\nDelete "${ca.id}" anyway?`
+      ? `This advance still has an outstanding balance of ${fmt(ca.balance)}. Deleting it erases that record entirely — this cannot be undone.\n\nDelete "${ca.id}" anyway?`
       : `Delete cash advance "${ca.id}"? This cannot be undone.`
     if (!window.confirm(warning)) return
     await supabase.from('cash_advance_payments').delete().eq('cash_advance_id',ca.id)
@@ -1828,7 +1829,7 @@ export default function PayrollPage(){
           </button>
         ))}
         {(tab==='payroll'||tab==='attendance') && (
-          <button onClick={()=>setSplitView(v=>!v)} style={{padding:'8px 18px',borderRadius:6,border:`1.5px solid ${splitView?C.blue:C.lightGray}`,background:splitView?C.blue:C.white,color:splitView?C.white:C.gray,fontSize:11,fontWeight:800,cursor:'pointer',fontFamily:'inherit',letterSpacing:1,textTransform:'uppercase'}}>⬛⬛ {splitView?'Exit Split View':'Split View'}</button>
+          <button onClick={()=>setSplitView(v=>!v)} style={{padding:'8px 18px',borderRadius:6,border:`1.5px solid ${splitView?C.blue:C.lightGray}`,background:splitView?C.blue:C.white,color:splitView?C.white:C.gray,fontSize:11,fontWeight:800,cursor:'pointer',fontFamily:'inherit',letterSpacing:1,textTransform:'uppercase'}}><Ic n="square"/><Ic n="square" sp/>{splitView?'Exit Split View':'Split View'}</button>
         )}
       </div>
 
@@ -1847,10 +1848,10 @@ export default function PayrollPage(){
               <h2 style={{margin:0,fontSize:14,fontWeight:900,letterSpacing:2,color:C.dark,textTransform:'uppercase'}}>Payroll Register</h2>
             </div>
             {canEdit&&<div style={{display:'flex',gap:8}}>
-              <button onClick={openGenModal} style={{padding:'9px 20px',background:`linear-gradient(135deg,${C.blue},#1d4ed8)`,border:'none',borderRadius:6,color:C.white,fontSize:11,fontWeight:800,letterSpacing:1.5,textTransform:'uppercase',cursor:'pointer',fontFamily:'inherit',boxShadow:`0 3px 10px ${C.blue}44`}}>⚡ Generate from Attendance</button>
+              <button onClick={openGenModal} style={{padding:'9px 20px',background:`linear-gradient(135deg,${C.blue},#1d4ed8)`,border:'none',borderRadius:6,color:C.white,fontSize:11,fontWeight:800,letterSpacing:1.5,textTransform:'uppercase',cursor:'pointer',fontFamily:'inherit',boxShadow:`0 3px 10px ${C.blue}44`}}><Ic n="zap" sp/>Generate from Attendance</button>
               <button onClick={openNewRec} style={{padding:'9px 20px',background:`linear-gradient(135deg,${C.accent},${C.midGreen})`,border:'none',borderRadius:6,color:C.white,fontSize:11,fontWeight:800,letterSpacing:1.5,textTransform:'uppercase',cursor:'pointer',fontFamily:'inherit',boxShadow:`0 3px 10px ${C.accent}44`}}>+ Add Record</button>
-              <button onClick={()=>{setBatchMode(m=>!m);setBatchSelected({})}} style={{padding:'9px 20px',background:batchMode?`linear-gradient(135deg,${C.purple},#6d28d9)`:C.white,border:`1.5px solid ${C.purple}`,borderRadius:6,color:batchMode?C.white:C.purple,fontSize:11,fontWeight:800,letterSpacing:1.5,textTransform:'uppercase',cursor:'pointer',fontFamily:'inherit'}}>{batchMode?'✕ Cancel':'☑ Select Employees'}</button>
-              <button onClick={()=>{setExportRunId('');setShowExportModal(true)}} style={{padding:'9px 20px',background:C.white,border:`1.5px solid ${C.darkGreen}`,borderRadius:6,color:C.darkGreen,fontSize:11,fontWeight:800,letterSpacing:1.5,textTransform:'uppercase',cursor:'pointer',fontFamily:'inherit'}}>🖨 Export Register</button>
+              <button onClick={()=>{setBatchMode(m=>!m);setBatchSelected({})}} style={{padding:'9px 20px',background:batchMode?`linear-gradient(135deg,${C.purple},#6d28d9)`:C.white,border:`1.5px solid ${C.purple}`,borderRadius:6,color:batchMode?C.white:C.purple,fontSize:11,fontWeight:800,letterSpacing:1.5,textTransform:'uppercase',cursor:'pointer',fontFamily:'inherit'}}>{batchMode?<><Ic n="x" sp/>{'Cancel'}</>:<><Ic n="check-square" sp/>{'Select Employees'}</>}</button>
+              <button onClick={()=>{setExportRunId('');setShowExportModal(true)}} style={{padding:'9px 20px',background:C.white,border:`1.5px solid ${C.darkGreen}`,borderRadius:6,color:C.darkGreen,fontSize:11,fontWeight:800,letterSpacing:1.5,textTransform:'uppercase',cursor:'pointer',fontFamily:'inherit'}}><Ic n="print" sp/>Export Register</button>
             </div>}
           </div>
           <div style={{marginBottom:14}}>
@@ -1929,9 +1930,9 @@ export default function PayrollPage(){
           </table>}
           {!loading && recordsPageCount > 1 && (
             <div style={{display:'flex',justifyContent:'center',alignItems:'center',gap:10,marginTop:18}}>
-              <button onClick={()=>setRecordsPage(p=>Math.max(1,p-1))} disabled={recordsCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:recordsCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:recordsCurrentPage===1?'default':'pointer'}}>← Prev</button>
+              <button onClick={()=>setRecordsPage(p=>Math.max(1,p-1))} disabled={recordsCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:recordsCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:recordsCurrentPage===1?'default':'pointer'}}><Ic n="arrow-left" sp/>Prev</button>
               <span style={{fontSize:11,fontWeight:700,color:C.gray}}>Page {recordsCurrentPage} of {recordsPageCount}</span>
-              <button onClick={()=>setRecordsPage(p=>Math.min(recordsPageCount,p+1))} disabled={recordsCurrentPage===recordsPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:recordsCurrentPage===recordsPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:recordsCurrentPage===recordsPageCount?'default':'pointer'}}>Next →</button>
+              <button onClick={()=>setRecordsPage(p=>Math.min(recordsPageCount,p+1))} disabled={recordsCurrentPage===recordsPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:recordsCurrentPage===recordsPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:recordsCurrentPage===recordsPageCount?'default':'pointer'}}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
             </div>
           )}
           </>)})()}
@@ -1939,20 +1940,20 @@ export default function PayrollPage(){
             <div style={{position:'sticky',bottom:16,marginTop:16,display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:10,background:C.dark,borderRadius:10,padding:'12px 20px',boxShadow:'0 4px 20px rgba(0,0,0,0.25)'}}>
               <span style={{color:C.white,fontSize:12,fontWeight:700}}>{batchSelectedCount} record{batchSelectedCount===1?'':'s'} selected</span>
               <div style={{display:'flex',gap:8,alignItems:'center'}}>
-                <button onClick={async()=>{ const ids=Object.keys(batchSelected).filter(id=>batchSelected[id]); await supabase.from('payroll').update({status:'Paid'}).in('id',ids); await fetchAll() }} style={{padding:'9px 18px',background:`linear-gradient(135deg,${C.accent},${C.midGreen})`,border:'none',borderRadius:6,color:C.white,fontSize:11,fontWeight:800,letterSpacing:1,textTransform:'uppercase',cursor:'pointer',fontFamily:'inherit'}}>✓ Mark {batchSelectedCount} as Paid</button>
+                <button onClick={async()=>{ const ids=Object.keys(batchSelected).filter(id=>batchSelected[id]); await supabase.from('payroll').update({status:'Paid'}).in('id',ids); await fetchAll() }} style={{padding:'9px 18px',background:`linear-gradient(135deg,${C.accent},${C.midGreen})`,border:'none',borderRadius:6,color:C.white,fontSize:11,fontWeight:800,letterSpacing:1,textTransform:'uppercase',cursor:'pointer',fontFamily:'inherit'}}><Ic n="check" sp/>Mark {batchSelectedCount} as Paid</button>
                 <select value={batchStatusTarget} onChange={e=>setBatchStatusTarget(e.target.value)} style={{padding:'8px 10px',borderRadius:6,border:'none',fontSize:11,fontFamily:'inherit',fontWeight:700}}>
                   <option value="">Or set status to…</option>
                   <option value="Pending">Pending</option>
                   <option value="Paid">Paid</option>
                 </select>
                 <button onClick={updateBatchStatus} disabled={!batchStatusTarget} style={{padding:'9px 18px',background:batchStatusTarget?`linear-gradient(135deg,${C.accent},${C.midGreen})`:'#555',border:'none',borderRadius:6,color:C.white,fontSize:11,fontWeight:800,letterSpacing:1,textTransform:'uppercase',cursor:batchStatusTarget?'pointer':'not-allowed',fontFamily:'inherit'}}>Apply</button>
-                <button onClick={printBatchPayslips} style={{padding:'9px 22px',background:`linear-gradient(135deg,${C.purple},#6d28d9)`,border:'none',borderRadius:6,color:C.white,fontSize:11,fontWeight:800,letterSpacing:1,textTransform:'uppercase',cursor:'pointer',fontFamily:'inherit'}}>🖨 Print {batchSelectedCount} Payslip{batchSelectedCount===1?'':'s'} (4/page)</button>
+                <button onClick={printBatchPayslips} style={{padding:'9px 22px',background:`linear-gradient(135deg,${C.purple},#6d28d9)`,border:'none',borderRadius:6,color:C.white,fontSize:11,fontWeight:800,letterSpacing:1,textTransform:'uppercase',cursor:'pointer',fontFamily:'inherit'}}><Ic n="print" sp/>Print {batchSelectedCount} Payslip{batchSelectedCount===1?'':'s'} (4/page)</button>
               </div>
             </div>
           )}
           {canEdit && (
             <div style={{marginTop:32,paddingTop:20,borderTop:`1px dashed ${C.lightGray}`,display:'flex',justifyContent:'flex-end'}}>
-              <button onClick={()=>{setClearRunId('');setShowClearModal(true)}} style={{padding:'8px 16px',background:'transparent',border:`1.5px solid ${C.red}55`,borderRadius:6,color:`${C.red}bb`,fontSize:10,fontWeight:700,letterSpacing:1,textTransform:'uppercase',cursor:'pointer',fontFamily:'inherit'}}>🗑 Clear Register</button>
+              <button onClick={()=>{setClearRunId('');setShowClearModal(true)}} style={{padding:'8px 16px',background:'transparent',border:`1.5px solid ${C.red}55`,borderRadius:6,color:`${C.red}bb`,fontSize:10,fontWeight:700,letterSpacing:1,textTransform:'uppercase',cursor:'pointer',fontFamily:'inherit'}}><Ic n="trash" sp/>Clear Register</button>
             </div>
           )}
         </div>
@@ -2019,9 +2020,9 @@ export default function PayrollPage(){
           </table>}
           {!loading && caPageCount > 1 && (
             <div style={{display:'flex',justifyContent:'center',alignItems:'center',gap:10,marginTop:18}}>
-              <button onClick={()=>setCaPage(p=>Math.max(1,p-1))} disabled={caCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:caCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:caCurrentPage===1?'default':'pointer'}}>← Prev</button>
+              <button onClick={()=>setCaPage(p=>Math.max(1,p-1))} disabled={caCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:caCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:caCurrentPage===1?'default':'pointer'}}><Ic n="arrow-left" sp/>Prev</button>
               <span style={{fontSize:11,fontWeight:700,color:C.gray}}>Page {caCurrentPage} of {caPageCount}</span>
-              <button onClick={()=>setCaPage(p=>Math.min(caPageCount,p+1))} disabled={caCurrentPage===caPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:caCurrentPage===caPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:caCurrentPage===caPageCount?'default':'pointer'}}>Next →</button>
+              <button onClick={()=>setCaPage(p=>Math.min(caPageCount,p+1))} disabled={caCurrentPage===caPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:caCurrentPage===caPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:caCurrentPage===caPageCount?'default':'pointer'}}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
             </div>
           )}
           </>)
@@ -2112,12 +2113,12 @@ export default function PayrollPage(){
                   <div style={{fontSize:12,fontWeight:800,color:C.accent,marginTop:4}}>{fmt(emp.rate)}{emp.employment_type==='Salaried'?'/mo':'/day'}</div>
                   {emp.employment_type==='Salaried' && <div style={{fontSize:10,color:C.gray,marginTop:1}}>{fmt(Number(emp.rate)/2)}/cutoff</div>}
                   {(()=>{ const used=leaveRecords.filter(l=>l.employee_id===emp.id).length; const allot=emp.vl_allotment??5; const remaining=allot-used
-                    return <div style={{fontSize:10,color:remaining<0?C.red:C.blue,fontWeight:700,marginTop:4}}>🗓 Leave: {remaining} of {allot} left</div>
+                    return <div style={{fontSize:10,color:remaining<0?C.red:C.blue,fontWeight:700,marginTop:4}}><Ic n="calendar" sp/>Leave: {remaining} of {allot} left</div>
                   })()}
                 </div>
                 {caBalance>0 && (
                   <div style={{marginTop:10,paddingTop:10,borderTop:`1px solid ${C.lightGray}`,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-                    <span style={{fontSize:10,color:C.amber,fontWeight:800}}>⚠ CA Balance: {fmt(caBalance)}</span>
+                    <span style={{fontSize:10,color:C.amber,fontWeight:800}}><Ic n="alert" sp/>CA Balance: {fmt(caBalance)}</span>
                     {canEdit&&<button onClick={()=>openNewCA(emp.id)} style={{fontSize:9,fontWeight:700,color:C.blue,background:'none',border:'none',cursor:'pointer',textDecoration:'underline'}}>+ new advance</button>}
                   </div>
                 )}
@@ -2128,7 +2129,7 @@ export default function PayrollPage(){
                 )}
                 {loanBalance>0 && (
                   <div style={{marginTop:caBalance>0?4:10,paddingTop:caBalance>0?0:10,borderTop:caBalance>0?'none':`1px solid ${C.lightGray}`,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-                    <span style={{fontSize:10,color:C.purple,fontWeight:800}}>⚠ Loan Balance: {fmt(loanBalance)}</span>
+                    <span style={{fontSize:10,color:C.purple,fontWeight:800}}><Ic n="alert" sp/>Loan Balance: {fmt(loanBalance)}</span>
                     {canEdit&&<button onClick={()=>openNewLoan(emp.id)} style={{fontSize:9,fontWeight:700,color:C.blue,background:'none',border:'none',cursor:'pointer',textDecoration:'underline'}}>+ new loan</button>}
                   </div>
                 )}
@@ -2143,9 +2144,9 @@ export default function PayrollPage(){
           </div>
           {employeesPageCount > 1 && (
             <div style={{display:'flex',justifyContent:'center',alignItems:'center',gap:10,marginTop:18}}>
-              <button onClick={()=>setEmployeesPage(p=>Math.max(1,p-1))} disabled={employeesCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:employeesCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:employeesCurrentPage===1?'default':'pointer'}}>← Prev</button>
+              <button onClick={()=>setEmployeesPage(p=>Math.max(1,p-1))} disabled={employeesCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:employeesCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:employeesCurrentPage===1?'default':'pointer'}}><Ic n="arrow-left" sp/>Prev</button>
               <span style={{fontSize:11,fontWeight:700,color:C.gray}}>Page {employeesCurrentPage} of {employeesPageCount}</span>
-              <button onClick={()=>setEmployeesPage(p=>Math.min(employeesPageCount,p+1))} disabled={employeesCurrentPage===employeesPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:employeesCurrentPage===employeesPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:employeesCurrentPage===employeesPageCount?'default':'pointer'}}>Next →</button>
+              <button onClick={()=>setEmployeesPage(p=>Math.min(employeesPageCount,p+1))} disabled={employeesCurrentPage===employeesPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:employeesCurrentPage===employeesPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:employeesCurrentPage===employeesPageCount?'default':'pointer'}}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
             </div>
           )}
           </>)
@@ -2167,7 +2168,7 @@ export default function PayrollPage(){
 
             {importStep==='upload' && canEdit && (
               <label style={{display:'inline-block',padding:'10px 20px',background:`${C.blue}18`,border:`1.5px dashed ${C.blue}44`,color:C.blue,borderRadius:8,cursor:'pointer',fontSize:12,fontWeight:700}}>
-                📁 Choose File (.csv, .xlsx)
+                <Ic n="folder" sp/>Choose File (.csv, .xlsx)
                 <input type="file" accept=".csv,.xlsx,.xls" onChange={handleFileUpload} style={{display:'none'}}/>
               </label>
             )}
@@ -2199,7 +2200,7 @@ export default function PayrollPage(){
                 </div>
                 <div style={{display:'flex',gap:8}}>
                   <button onClick={()=>{setImportStep('upload');setBiometricParsed([]);setBiometricMapping({})}} style={{padding:'8px 16px',fontSize:11,fontWeight:700,border:`1.5px solid ${C.gray}`,background:'transparent',color:C.gray,borderRadius:6,cursor:'pointer'}}>Cancel</button>
-                  <button onClick={()=>setImportStep('preview')} style={{padding:'8px 20px',fontSize:11,fontWeight:800,background:`${C.blue}18`,border:`1.5px solid ${C.blue}44`,color:C.blue,borderRadius:6,cursor:'pointer'}}>Preview →</button>
+                  <button onClick={()=>setImportStep('preview')} style={{padding:'8px 20px',fontSize:11,fontWeight:800,background:`${C.blue}18`,border:`1.5px solid ${C.blue}44`,color:C.blue,borderRadius:6,cursor:'pointer'}}>Preview<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
                 </div>
               </div>
             )}
@@ -2223,7 +2224,7 @@ export default function PayrollPage(){
                 </div>
                 <div style={{display:'flex',gap:8}}>
                   <button onClick={()=>{setImportStep('upload');setImportRows([]);setImportHeaders([])}} style={{padding:'8px 16px',fontSize:11,fontWeight:700,border:`1.5px solid ${C.gray}`,background:'transparent',color:C.gray,borderRadius:6,cursor:'pointer'}}>Cancel</button>
-                  <button onClick={()=>setImportStep('preview')} disabled={!colMap.employee||!colMap.date} style={{padding:'8px 20px',fontSize:11,fontWeight:800,background:`${C.blue}18`,border:`1.5px solid ${C.blue}44`,color:C.blue,borderRadius:6,cursor:'pointer',opacity:(!colMap.employee||!colMap.date)?0.5:1}}>Preview →</button>
+                  <button onClick={()=>setImportStep('preview')} disabled={!colMap.employee||!colMap.date} style={{padding:'8px 20px',fontSize:11,fontWeight:800,background:`${C.blue}18`,border:`1.5px solid ${C.blue}44`,color:C.blue,borderRadius:6,cursor:'pointer',opacity:(!colMap.employee||!colMap.date)?0.5:1}}>Preview<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
                 </div>
               </div>
             )}
@@ -2231,7 +2232,7 @@ export default function PayrollPage(){
             {importStep==='preview' && importMode==='biometric' && (()=>{ const norm = normalizedBiometricRows(); const flagged = norm.filter(r=>r.needs_review).length; return (
               <div>
                 <div style={{fontSize:11,fontWeight:800,color:C.gray,textTransform:'uppercase',marginBottom:6}}>Preview — {norm.length} records{flagged>0?`, ${flagged} flagged`:''}</div>
-                {flagged>0 && <div style={{fontSize:10,color:C.amber,marginBottom:10}}>⚠ Rows highlighted below have an irregular punch pattern (missing time-out, or an unusual number of punches). They'll still import, but need a clerk's review before payslips print clean.</div>}
+                {flagged>0 && <div style={{fontSize:10,color:C.amber,marginBottom:10}}><Ic n="alert" sp/>Rows highlighted below have an irregular punch pattern (missing time-out, or an unusual number of punches). They'll still import, but need a clerk's review before payslips print clean.</div>}
                 <div style={{maxHeight:340,overflowY:'auto',border:`1px solid ${C.lightGray}`,borderRadius:8,marginBottom:14}}>
                   <table style={{width:'100%',borderCollapse:'collapse',fontSize:11}}>
                     <thead><tr style={{background:C.lightGray,position:'sticky',top:0}}>
@@ -2244,13 +2245,13 @@ export default function PayrollPage(){
                         <td style={{padding:'5px 10px'}}>{r.time_in||'—'}</td>
                         <td style={{padding:'5px 10px'}}>{r.time_out||<span style={{color:C.red,fontWeight:700}}>missing</span>}</td>
                         <td style={{padding:'5px 10px',fontWeight:700}}>{r.hours_worked}</td>
-                        <td style={{padding:'5px 10px',color:r.needs_review?C.red:C.gray,fontSize:10}}>{r.needs_review?`⚠ ${r.raw_punches}`:''}</td>
+                        <td style={{padding:'5px 10px',color:r.needs_review?C.red:C.gray,fontSize:10}}>{r.needs_review?<><Ic n="alert" sp/>{`${r.raw_punches}`}</>:''}</td>
                       </tr>
                     ))}</tbody>
                   </table>
                 </div>
                 <div style={{display:'flex',gap:8}}>
-                  <button onClick={()=>setImportStep('map')} style={{padding:'8px 16px',fontSize:11,fontWeight:700,border:`1.5px solid ${C.gray}`,background:'transparent',color:C.gray,borderRadius:6,cursor:'pointer'}}>← Back</button>
+                  <button onClick={()=>setImportStep('map')} style={{padding:'8px 16px',fontSize:11,fontWeight:700,border:`1.5px solid ${C.gray}`,background:'transparent',color:C.gray,borderRadius:6,cursor:'pointer'}}><Ic n="arrow-left" sp/>Back</button>
                   <button onClick={commitBiometricImport} disabled={attSaving} style={{padding:'8px 20px',fontSize:11,fontWeight:800,background:`linear-gradient(135deg,${C.accent},${C.midGreen})`,border:'none',color:C.white,borderRadius:6,cursor:'pointer'}}>{attSaving?'Importing…':`Import ${norm.length} Records`}</button>
                 </div>
               </div>
@@ -2276,7 +2277,7 @@ export default function PayrollPage(){
                   </table>
                 </div>
                 <div style={{display:'flex',gap:8}}>
-                  <button onClick={()=>setImportStep('map')} style={{padding:'8px 16px',fontSize:11,fontWeight:700,border:`1.5px solid ${C.gray}`,background:'transparent',color:C.gray,borderRadius:6,cursor:'pointer'}}>← Back</button>
+                  <button onClick={()=>setImportStep('map')} style={{padding:'8px 16px',fontSize:11,fontWeight:700,border:`1.5px solid ${C.gray}`,background:'transparent',color:C.gray,borderRadius:6,cursor:'pointer'}}><Ic n="arrow-left" sp/>Back</button>
                   <button onClick={commitImport} disabled={attSaving} style={{padding:'8px 20px',fontSize:11,fontWeight:800,background:`linear-gradient(135deg,${C.accent},${C.midGreen})`,border:'none',color:C.white,borderRadius:6,cursor:'pointer'}}>{attSaving?'Importing…':`Import ${norm.length} Records`}</button>
                 </div>
               </div>
@@ -2293,7 +2294,7 @@ export default function PayrollPage(){
                 <div style={{display:'flex',gap:4}}>
                   {[
                     {id:'all',label:`All (${attendanceLogs.length})`,color:C.gray},
-                    {id:'review',label:`⚠ To Review (${attendanceLogs.filter(a=>a.needs_review).length})`,color:C.red},
+                    {id:'review',label:<><Ic n="alert" sp/>{`To Review (${attendanceLogs.filter(a=>a.needs_review).length})`}</>,color:C.red},
                     {id:'missing',label:`Missing Time-Out (${attendanceLogs.filter(a=>!a.time_out).length})`,color:C.amber},
                   ].map(f=>(
                     <button key={f.id} onClick={()=>setAttStatusFilter(f.id as any)}
@@ -2308,7 +2309,7 @@ export default function PayrollPage(){
                 <span style={{fontSize:11,color:C.gray}}>to</span>
                 <input type="date" value={attTo} onChange={e=>setAttTo(e.target.value)} style={{padding:'6px 10px',border:`1.5px solid ${C.lightGray}`,borderRadius:6,fontSize:11}}/>
                 {canEdit && <button onClick={()=>{setManualAtt({employee_id:'',date:new Date().toISOString().slice(0,10),time_in:'08:00',time_out:'17:00',break_minutes:60,straight_time:false,leave_type:'',manual_ot_minutes:0});setManualAttMulti([]);setOtMode('duration');setOtHoursIn(0);setOtMinsIn(0);setOtUntilTime('');setEditingAttId(null);setShowManualAtt(true)}} style={{padding:'7px 14px',fontSize:11,fontWeight:700,background:`${C.accent}18`,border:`1px solid ${C.accent}44`,color:C.accent,borderRadius:6,cursor:'pointer',whiteSpace:'nowrap'}}>+ Manual Entry</button>}
-                {canEdit && <button onClick={()=>{setAttBatchMode(m=>!m);setAttBatchSelected({})}} style={{padding:'7px 14px',fontSize:11,fontWeight:700,background:attBatchMode?`linear-gradient(135deg,${C.red},#b91c1c)`:C.white,border:`1.5px solid ${C.red}`,color:attBatchMode?C.white:C.red,borderRadius:6,cursor:'pointer',whiteSpace:'nowrap'}}>{attBatchMode?'✕ Cancel':'☑ Select'}</button>}
+                {canEdit && <button onClick={()=>{setAttBatchMode(m=>!m);setAttBatchSelected({})}} style={{padding:'7px 14px',fontSize:11,fontWeight:700,background:attBatchMode?`linear-gradient(135deg,${C.red},#b91c1c)`:C.white,border:`1.5px solid ${C.red}`,color:attBatchMode?C.white:C.red,borderRadius:6,cursor:'pointer',whiteSpace:'nowrap'}}>{attBatchMode?<><Ic n="x" sp/>{'Cancel'}</>:<><Ic n="check-square" sp/>{'Select'}</>}</button>}
               </div>
             </div>
             {(()=>{
@@ -2324,7 +2325,7 @@ export default function PayrollPage(){
             {attBatchMode && Object.values(attBatchSelected).some(Boolean) && (
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',background:`${C.red}12`,border:`1.5px solid ${C.red}44`,borderRadius:8,padding:'10px 14px',marginBottom:12}}>
                 <span style={{fontSize:12,fontWeight:700,color:C.red}}>{Object.values(attBatchSelected).filter(Boolean).length} record(s) selected</span>
-                <button onClick={deleteAttBatch} style={{padding:'7px 16px',fontSize:11,fontWeight:800,background:C.red,border:'none',color:C.white,borderRadius:6,cursor:'pointer'}}>🗑 Delete Selected</button>
+                <button onClick={deleteAttBatch} style={{padding:'7px 16px',fontSize:11,fontWeight:800,background:C.red,border:'none',color:C.white,borderRadius:6,cursor:'pointer'}}><Ic n="trash" sp/>Delete Selected</button>
               </div>
             )}
             {filteredAtt.length>0 && (
@@ -2342,25 +2343,25 @@ export default function PayrollPage(){
                 const hol = holidays.find(h=>h.date===a.date)
                 return <tr key={a.id} style={{background:a.needs_review?`${C.red}12`:(i%2===0?C.white:'#f9fbf9'),borderBottom:`1px solid ${C.lightGray}`,borderLeft:a.needs_review?`3px solid ${C.red}`:'none'}}>
                   {attBatchMode && <td style={{padding:'7px 10px'}}><input type="checkbox" checked={!!attBatchSelected[a.id]} onChange={()=>toggleAttBatch(a.id)}/></td>}
-                  <td style={{padding:'7px 10px',fontWeight:700}}>{a.employees?.name||a.employee_id}{a.needs_review&&<span title={a.raw_punches?`Raw punches: ${a.raw_punches}`:'Needs review'} style={{marginLeft:6,fontSize:9,color:C.red,fontWeight:800}}>⚠ REVIEW</span>}</td>
-                  <td style={{padding:'7px 10px',color:C.gray}}>{a.date}{hol&&<span title={hol.name} style={{marginLeft:6,fontSize:9,color:C.red,fontWeight:800}}>🎌 {hol.type==='regular'?'Reg. Hol.':hol.type==='special_non_working'?'Spec. Hol.':'Spec. Working'}</span>}</td>
+                  <td style={{padding:'7px 10px',fontWeight:700}}>{a.employees?.name||a.employee_id}{a.needs_review&&<span title={a.raw_punches?`Raw punches: ${a.raw_punches}`:'Needs review'} style={{marginLeft:6,fontSize:9,color:C.red,fontWeight:800}}><Ic n="alert" sp/>REVIEW</span>}</td>
+                  <td style={{padding:'7px 10px',color:C.gray}}>{a.date}{hol&&<span title={hol.name} style={{marginLeft:6,fontSize:9,color:C.red,fontWeight:800}}><Ic n="flag" sp/>{hol.type==='regular'?'Reg. Hol.':hol.type==='special_non_working'?'Spec. Hol.':'Spec. Working'}</span>}</td>
                   <td style={{padding:'7px 10px'}}>{a.time_in||'—'}</td>
                   <td style={{padding:'7px 10px'}}>{a.time_out||<span style={{color:C.red,fontWeight:700}}>missing</span>}</td>
                   <td style={{padding:'7px 10px',fontWeight:700}}>{a.hours_worked??'—'}</td>
                   <td style={{padding:'7px 10px'}}><span style={{padding:'2px 8px',borderRadius:20,background:a.source==='biometric_import'?`${C.blue}18`:`${C.gray}18`,color:a.source==='biometric_import'?C.blue:C.gray,fontSize:9,fontWeight:800}}>{a.source==='biometric_import'?'Biometric':'Manual'}</span></td>
                   <td style={{padding:'7px 10px',display:'flex',gap:6}}>
-                    {canEdit&&a.needs_review&&<button onClick={()=>resolveAttendanceReview(a)} title="Confirm OT hours for this day and clear the flag" style={{background:`${C.accent}18`,border:`1px solid ${C.accent}44`,color:C.accent,borderRadius:4,padding:'3px 8px',cursor:'pointer',fontSize:10,fontWeight:700}}>✓ Resolve</button>}
-                    {canEdit&&<button onClick={()=>openEditAtt(a)} title="Correct this day's time (e.g. straight time for client visits)" style={{background:`${C.blue}18`,border:`1px solid ${C.blue}44`,color:C.blue,borderRadius:4,padding:'3px 8px',cursor:'pointer',fontSize:10,fontWeight:700}}>✎ Edit</button>}
-                    {canEdit&&<button onClick={()=>deleteAttendance(a.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'3px 8px',cursor:'pointer',fontSize:10}}>✕</button>}
+                    {canEdit&&a.needs_review&&<button onClick={()=>resolveAttendanceReview(a)} title="Confirm OT hours for this day and clear the flag" style={{background:`${C.accent}18`,border:`1px solid ${C.accent}44`,color:C.accent,borderRadius:4,padding:'3px 8px',cursor:'pointer',fontSize:10,fontWeight:700}}><Ic n="check" sp/>Resolve</button>}
+                    {canEdit&&<button onClick={()=>openEditAtt(a)} title="Correct this day's time (e.g. straight time for client visits)" style={{background:`${C.blue}18`,border:`1px solid ${C.blue}44`,color:C.blue,borderRadius:4,padding:'3px 8px',cursor:'pointer',fontSize:10,fontWeight:700}}><Ic n="edit" sp/>Edit</button>}
+                    {canEdit&&<button onClick={()=>deleteAttendance(a.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'3px 8px',cursor:'pointer',fontSize:10}}><Ic n="x"/></button>}
                   </td>
                 </tr>
               })}</tbody>
             </table>}
             {attPageCount > 1 && (
               <div style={{display:'flex',justifyContent:'center',alignItems:'center',gap:10,marginTop:18}}>
-                <button onClick={()=>setAttPage(p=>Math.max(1,p-1))} disabled={attCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:attCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:attCurrentPage===1?'default':'pointer'}}>← Prev</button>
+                <button onClick={()=>setAttPage(p=>Math.max(1,p-1))} disabled={attCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:attCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:attCurrentPage===1?'default':'pointer'}}><Ic n="arrow-left" sp/>Prev</button>
                 <span style={{fontSize:11,fontWeight:700,color:C.gray}}>Page {attCurrentPage} of {attPageCount}</span>
-                <button onClick={()=>setAttPage(p=>Math.min(attPageCount,p+1))} disabled={attCurrentPage===attPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:attCurrentPage===attPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:attCurrentPage===attPageCount?'default':'pointer'}}>Next →</button>
+                <button onClick={()=>setAttPage(p=>Math.min(attPageCount,p+1))} disabled={attCurrentPage===attPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:attCurrentPage===attPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:attCurrentPage===attPageCount?'default':'pointer'}}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
               </div>
             )}
             </>)})()}
@@ -2536,7 +2537,7 @@ export default function PayrollPage(){
                               if(val===computed && !ov) return
                               saveThirteenthOverride(emp.id,val)
                             }} style={{width:120,padding:'6px 8px',border:`1.5px solid ${ov?C.amber:C.lightGray}`,borderRadius:6,fontSize:12,fontWeight:800,color:ov?C.amber:C.dark}}/>
-                            {ov && <span title="Manually overridden — differs from the computed value" style={{fontSize:10,color:C.amber}}>✎</span>}
+                            {ov && <span title="Manually overridden — differs from the computed value" style={{fontSize:10,color:C.amber}}><Ic n="edit"/></span>}
                           </div>
                         </td>
                       </tr>
@@ -2596,7 +2597,7 @@ export default function PayrollPage(){
         <div style={{display:'flex',flexDirection:'column',gap:18}}>
           {contribFetchError && (
             <div style={{background:`${C.red}12`,border:`1.5px solid ${C.red}44`,borderRadius:10,padding:'14px 18px',color:C.red,fontSize:12,fontWeight:600}}>
-              ⚠ Could not load contribution tables: <b>{contribFetchError}</b><br/>
+              <Ic n="alert" sp/>Could not load contribution tables: <b>{contribFetchError}</b><br/>
               <span style={{fontWeight:400}}>This means the underlying database tables likely don't exist yet — re-run the Payroll SQL migration in Supabase (sss_brackets / contribution_settings / company_deductions), then reload this page.</span>
             </div>
           )}
@@ -2618,7 +2619,7 @@ export default function PayrollPage(){
                 </tr>
               ))}</tbody>
             </table>
-            {sssBrackets.length===0 && <div style={{textAlign:'center',padding:20,color:C.red,fontSize:12,fontWeight:700}}>⚠ No brackets loaded — this table is empty. Contact your developer to run the SSS bracket seed script.</div>}
+            {sssBrackets.length===0 && <div style={{textAlign:'center',padding:20,color:C.red,fontSize:12,fontWeight:700}}><Ic n="alert" sp/>No brackets loaded — this table is empty. Contact your developer to run the SSS bracket seed script.</div>}
           </div>
 
           <div style={{background:C.white,borderRadius:12,padding:'20px 24px',boxShadow:'0 2px 16px rgba(0,0,0,0.07)'}}>
@@ -2650,7 +2651,7 @@ export default function PayrollPage(){
               <h2 style={{margin:0,fontSize:14,fontWeight:900,letterSpacing:2,color:C.dark,textTransform:'uppercase'}}>Company Deductions</h2>
             </div>
             <div style={{fontSize:11,color:C.amber,marginBottom:14,background:`${C.amber}0a`,border:`1px solid ${C.amber}33`,borderRadius:6,padding:'8px 12px'}}>
-              ⚠ Nothing here is auto-charged. Add a deduction type below (e.g. HMO) and it becomes available to enter per employee, per period, in "Generate from Attendance" and in the record editor.
+              <Ic n="alert" sp/>Nothing here is auto-charged. Add a deduction type below (e.g. HMO) and it becomes available to enter per employee, per period, in "Generate from Attendance" and in the record editor.
             </div>
             {companyDeductions.length===0 ? (
               <div style={{textAlign:'center',padding:20}}>
@@ -2732,9 +2733,9 @@ export default function PayrollPage(){
           </table>}
           {loansPageCount > 1 && (
             <div style={{display:'flex',justifyContent:'center',alignItems:'center',gap:10,marginTop:18}}>
-              <button onClick={()=>setLoansPage(p=>Math.max(1,p-1))} disabled={loansCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:loansCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:loansCurrentPage===1?'default':'pointer'}}>← Prev</button>
+              <button onClick={()=>setLoansPage(p=>Math.max(1,p-1))} disabled={loansCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:loansCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:loansCurrentPage===1?'default':'pointer'}}><Ic n="arrow-left" sp/>Prev</button>
               <span style={{fontSize:11,fontWeight:700,color:C.gray}}>Page {loansCurrentPage} of {loansPageCount}</span>
-              <button onClick={()=>setLoansPage(p=>Math.min(loansPageCount,p+1))} disabled={loansCurrentPage===loansPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:loansCurrentPage===loansPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:loansCurrentPage===loansPageCount?'default':'pointer'}}>Next →</button>
+              <button onClick={()=>setLoansPage(p=>Math.min(loansPageCount,p+1))} disabled={loansCurrentPage===loansPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:loansCurrentPage===loansPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:loansCurrentPage===loansPageCount?'default':'pointer'}}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
             </div>
           )}
           </>)
@@ -2792,7 +2793,7 @@ export default function PayrollPage(){
                 <td style={{padding:'6px 10px',fontWeight:700}}>{fmt(p.amount)}</td>
                 <td style={{padding:'6px 10px'}}>{p.method}</td>
                 <td style={{padding:'6px 10px',color:C.gray}}>{p.notes||'—'}</td>
-                <td style={{padding:'6px 10px'}}>{canEdit&&<button onClick={()=>deleteLoanHistoryPayment(p.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'4px 9px',cursor:'pointer',fontSize:10,fontWeight:700}}>✕</button>}</td>
+                <td style={{padding:'6px 10px'}}>{canEdit&&<button onClick={()=>deleteLoanHistoryPayment(p.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'4px 9px',cursor:'pointer',fontSize:10,fontWeight:700}}><Ic n="x"/></button>}</td>
               </tr>
             ))}</tbody>
           </table>}
@@ -2865,13 +2866,13 @@ export default function PayrollPage(){
             const someExempt = relevantEmps.some(e=>e.ot_exempt) && !allExempt
             if (allExempt) return (
               <div style={{marginBottom:14,background:`${C.amber}0a`,border:`1px solid ${C.amber}33`,borderRadius:8,padding:'10px 14px',fontSize:11,color:C.amber}}>
-                ⚠ {relevantEmps.length>1?'All selected employees are':`${relevantEmps[0].name} is`} marked OT Exempt (fixed rate, managerial) — overtime never applies, so there's nothing to enter here.
+                <Ic n="alert" sp/>{relevantEmps.length>1?'All selected employees are':`${relevantEmps[0].name} is`} marked OT Exempt (fixed rate, managerial) — overtime never applies, so there's nothing to enter here.
               </div>
             )
             return (
           <div style={{marginBottom:14}}>
             <label style={{fontSize:10,fontWeight:800,letterSpacing:1.5,color:C.gray,textTransform:'uppercase',display:'block',marginBottom:8}}>Approved Overtime</label>
-            {someExempt && <div style={{marginBottom:8,fontSize:10,color:C.amber}}>⚠ {relevantEmps.filter(e=>e.ot_exempt).length} of the selected employees are OT Exempt — this won't apply to them even if entered here.</div>}
+            {someExempt && <div style={{marginBottom:8,fontSize:10,color:C.amber}}><Ic n="alert" sp/>{relevantEmps.filter(e=>e.ot_exempt).length} of the selected employees are OT Exempt — this won't apply to them even if entered here.</div>}
             <div style={{display:'flex',gap:6,marginBottom:10}}>
               <button type="button" onClick={()=>setOtMode('duration')} style={{padding:'6px 14px',fontSize:11,fontWeight:700,borderRadius:6,border:`1.5px solid ${otMode==='duration'?C.accent:C.lightGray}`,background:otMode==='duration'?`${C.accent}12`:C.white,color:otMode==='duration'?C.accent:C.gray,cursor:'pointer'}}>Hours + Minutes</button>
               <button type="button" onClick={()=>setOtMode('time')} style={{padding:'6px 14px',fontSize:11,fontWeight:700,borderRadius:6,border:`1.5px solid ${otMode==='time'?C.accent:C.lightGray}`,background:otMode==='time'?`${C.accent}12`:C.white,color:otMode==='time'?C.accent:C.gray,cursor:'pointer'}}>Actual Time Out</button>
@@ -2965,7 +2966,7 @@ export default function PayrollPage(){
           </div>
           {clearRunId && (
             <div style={{background:`${C.red}12`,border:`1.5px solid ${C.red}44`,borderRadius:8,padding:'10px 14px',marginBottom:14,fontSize:12,color:C.red,fontWeight:700}}>
-              ⚠ This permanently deletes {records.filter(r=>r.payroll_run_id===clearRunId).length} record(s). You'll be asked to type CLEAR to confirm.
+              <Ic n="alert" sp/>This permanently deletes {records.filter(r=>r.payroll_run_id===clearRunId).length} record(s). You'll be asked to type CLEAR to confirm.
             </div>
           )}
           <div style={{display:'flex',gap:8,justifyContent:'flex-end'}}>
@@ -2997,7 +2998,7 @@ export default function PayrollPage(){
               if(!run||periodRecords.length===0) return
               printPayrollRegister(periodRecords, `${run.period_start} to ${run.period_end}`)
               setShowExportModal(false)
-            }} disabled={!exportRunId} style={{padding:'9px 22px',fontSize:11,fontWeight:800,background:`linear-gradient(135deg,${C.accent},${C.midGreen})`,border:'none',color:C.white,borderRadius:6,cursor:'pointer',textTransform:'uppercase',opacity:!exportRunId?0.5:1}}>🖨 Print Register</button>
+            }} disabled={!exportRunId} style={{padding:'9px 22px',fontSize:11,fontWeight:800,background:`linear-gradient(135deg,${C.accent},${C.midGreen})`,border:'none',color:C.white,borderRadius:6,cursor:'pointer',textTransform:'uppercase',opacity:!exportRunId?0.5:1}}><Ic n="print" sp/>Print Register</button>
           </div>
         </ModalShell>
       )}
@@ -3018,7 +3019,7 @@ export default function PayrollPage(){
                 <Field label="Period End" type="date" value={genForm.period_end} onChange={(v:any)=>setGenForm(p=>({...p,period_end:v}))}/>
               </div>
               <div style={{background:`${C.amber}12`,border:`1px solid ${C.amber}44`,borderRadius:8,padding:'10px 14px',marginBottom:16,fontSize:11,color:C.amber}}>
-                ⚠ Any Open loan auto-deducts half its monthly installment, and any Open cash advance deducts its full balance, for every employee — there's no per-person choice in this mode. Use single-employee generation if you need to pick which deductions apply. Everyone affected will be flagged for your review once generation finishes.
+                <Ic n="alert" sp/>Any Open loan auto-deducts half its monthly installment, and any Open cash advance deducts its full balance, for every employee — there's no per-person choice in this mode. Use single-employee generation if you need to pick which deductions apply. Everyone affected will be flagged for your review once generation finishes.
               </div>
               {genBatchProgress && (
                 <div style={{marginBottom:16}}>
@@ -3051,7 +3052,7 @@ export default function PayrollPage(){
             <Field label="Period Start" type="date" value={genForm.period_start} onChange={(v:any)=>setGenForm(p=>({...p,period_start:v}))}/>
             <Field label="Period End" type="date" value={genForm.period_end} onChange={(v:any)=>setGenForm(p=>({...p,period_end:v}))}/>
             <div style={{marginBottom:14,display:'flex',alignItems:'flex-end'}}>
-              <button onClick={runGenerate} disabled={!genForm.employee_id||genGenerating} style={{width:'100%',padding:'9px',fontSize:11,fontWeight:800,background:`${C.blue}18`,border:`1.5px solid ${C.blue}44`,color:C.blue,borderRadius:6,cursor:'pointer'}}>{genGenerating?'Computing…':'Compute →'}</button>
+              <button onClick={runGenerate} disabled={!genForm.employee_id||genGenerating} style={{width:'100%',padding:'9px',fontSize:11,fontWeight:800,background:`${C.blue}18`,border:`1.5px solid ${C.blue}44`,color:C.blue,borderRadius:6,cursor:'pointer'}}>{genGenerating?'Computing…':<>Compute<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></>}</button>
             </div>
           </div>
 
@@ -3061,7 +3062,7 @@ export default function PayrollPage(){
                 <div style={{fontWeight:800,color:C.gray,textTransform:'uppercase',fontSize:10,marginBottom:8}}>Auto-Computed from {genBreakdown.daysLogged} Attendance Record{genBreakdown.daysLogged===1?'':'s'}</div>
                 {genBreakdown.flaggedDays>0 && (
                   <div style={{background:`${C.red}12`,border:`1.5px solid ${C.red}44`,borderRadius:6,padding:'8px 12px',marginBottom:10,color:C.red,fontSize:11,fontWeight:700}}>
-                    ⚠ {genBreakdown.flaggedDays} day{genBreakdown.flaggedDays===1?'':'s'} in this period need clerk review (missing or irregular punches) — check the Attendance tab before printing this payslip.
+                    <Ic n="alert" sp/>{genBreakdown.flaggedDays} day{genBreakdown.flaggedDays===1?'':'s'} in this period need clerk review (missing or irregular punches) — check the Attendance tab before printing this payslip.
                   </div>
                 )}
                 <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:6,marginBottom:8}}>
@@ -3099,7 +3100,7 @@ export default function PayrollPage(){
                   <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
                     {genLeaveDates.map(d=>(
                       <span key={d} style={{padding:'4px 10px',borderRadius:20,background:`${C.blue}12`,border:`1px solid ${C.blue}44`,color:C.blue,fontSize:11,fontWeight:700,display:'flex',alignItems:'center',gap:6}}>
-                        {d} <button onClick={()=>setGenLeaveDates(p=>p.filter(x=>x!==d))} style={{background:'none',border:'none',color:C.blue,cursor:'pointer',fontWeight:900,padding:0}}>✕</button>
+                        {d} <button onClick={()=>setGenLeaveDates(p=>p.filter(x=>x!==d))} style={{background:'none',border:'none',color:C.blue,cursor:'pointer',fontWeight:900,padding:0}}><Ic n="x"/></button>
                       </span>
                     ))}
                   </div>
@@ -3108,7 +3109,7 @@ export default function PayrollPage(){
 
               {genLoans.length>0 && (
                 <div style={{marginBottom:14}}>
-                  <div style={{fontSize:10,fontWeight:800,color:C.amber,textTransform:'uppercase',marginBottom:8}}>⚠ Open Loans — select which to deduct this cycle</div>
+                  <div style={{fontSize:10,fontWeight:800,color:C.amber,textTransform:'uppercase',marginBottom:8}}><Ic n="alert" sp/>Open Loans — select which to deduct this cycle</div>
                   {genLoans.map(loan=>(
                     <label key={loan.id} style={{display:'flex',alignItems:'center',gap:10,marginBottom:6,padding:'8px 12px',background:genLoanSel[loan.id]!==undefined?`${C.amber}12`:'#f9fbf9',borderRadius:8,border:`1px solid ${genLoanSel[loan.id]!==undefined?C.amber:C.lightGray}44`,cursor:'pointer'}}>
                       <input type="checkbox" checked={genLoanSel[loan.id]!==undefined} onChange={()=>toggleGenLoan(loan)}/>
@@ -3145,7 +3146,7 @@ export default function PayrollPage(){
                         {DEDUCTION_PRESETS.map(p=><option key={p} value={p}>{p}</option>)}
                       </select>
                       <input type="number" value={line.amount} onChange={e=>setGenDeductionLines(p=>p.map((l,j)=>j===i?{...l,amount:Number(e.target.value)}:l))} onFocus={e=>e.target.select()} style={{padding:'7px 9px',border:`1.5px solid ${C.lightGray}`,borderRadius:6,fontSize:12}}/>
-                      <button onClick={()=>setGenDeductionLines(p=>p.filter((_,j)=>j!==i))} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:6,padding:'6px 10px',cursor:'pointer'}}>✕</button>
+                      <button onClick={()=>setGenDeductionLines(p=>p.filter((_,j)=>j!==i))} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:6,padding:'6px 10px',cursor:'pointer'}}><Ic n="x"/></button>
                     </div>
                     {isCustom && <input value={line.label} onChange={e=>setGenDeductionLines(p=>p.map((l,j)=>j===i?{...l,label:e.target.value.toUpperCase()}:l))} onFocus={e=>e.target.select()} onBlur={e=>{if(!e.target.value.trim()) setGenDeductionLines(p=>p.map((l,j)=>j===i?{...l,label:'N/A'}:l))}} style={{marginTop:6,width:'100%',padding:'7px 9px',border:`1.5px solid ${C.amber}`,borderRadius:6,fontSize:12,boxSizing:'border-box'}}/>}
                   </div>
@@ -3207,7 +3208,7 @@ export default function PayrollPage(){
             </div>
           )}
           <div style={{fontSize:12,fontWeight:700,color:C.dark,marginBottom:4}}>{genBatchLoanReview.length} deduction{genBatchLoanReview.length===1?'':'s'} auto-applied — every row below needs a quick check against the Loans tab:</div>
-          <div style={{fontSize:10,color:C.gray,marginBottom:12}}>Flagged in red for review. A ⚠ FAILED row means the payroll record's total still includes this amount, but it was not recorded as an actual payment — fix it manually before releasing that payslip.</div>
+          <div style={{fontSize:10,color:C.gray,marginBottom:12}}>Flagged in red for review. A <Ic n="alert" sp/>FAILED row means the payroll record's total still includes this amount, but it was not recorded as an actual payment — fix it manually before releasing that payslip.</div>
           <div style={{maxHeight:420,overflowY:'auto',border:`1px solid ${C.lightGray}`,borderRadius:8}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:11}}>
               <thead><tr style={{background:C.darkGreen}}>
@@ -3220,7 +3221,7 @@ export default function PayrollPage(){
                     <td style={{padding:'7px 10px'}}>{row.kind==='Loan'?`${row.type} Loan`:'Cash Advance'} <span style={{color:C.gray,fontSize:9}}>({row.loanId})</span></td>
                     <td style={{padding:'7px 10px',fontWeight:700}}>{fmt(row.amount)}</td>
                     <td style={{padding:'7px 10px',color:C.gray}}>{fmt(row.balanceBefore)}</td>
-                    <td style={{padding:'7px 10px',fontWeight:800,color:row.ok?C.amber:C.red}}>{row.ok?'⚠ Review':'⚠ FAILED'}</td>
+                    <td style={{padding:'7px 10px',fontWeight:800,color:row.ok?C.amber:C.red}}>{row.ok?<><Ic n="alert" sp/>{'Review'}</>:<><Ic n="alert" sp/>{'FAILED'}</>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -3270,8 +3271,8 @@ export default function PayrollPage(){
           </div>
           <div style={{display:'flex',gap:8,justifyContent:'flex-end',marginTop:16}}>
             <button onClick={()=>setShowPayslip(null)} style={{padding:'9px 18px',fontSize:11,fontWeight:800,border:`2px solid ${C.accent}`,background:'transparent',color:C.accent,borderRadius:6,cursor:'pointer',fontFamily:'inherit',textTransform:'uppercase',letterSpacing:1}}>Close</button>
-            <button onClick={()=>printPayslip(showPayslip.emp,showPayslip.rec,supabase)} style={{padding:'9px 22px',fontSize:11,fontWeight:800,background:`linear-gradient(135deg,${C.accent},${C.midGreen})`,border:'none',color:C.white,borderRadius:6,cursor:'pointer',fontFamily:'inherit',textTransform:'uppercase',letterSpacing:1,boxShadow:`0 3px 10px ${C.accent}44`}}>🖨 Export Payslip</button>
-            <button onClick={()=>printAttendanceSheet(showPayslip.emp,showPayslip.rec,supabase)} style={{padding:'9px 22px',fontSize:11,fontWeight:800,background:`linear-gradient(135deg,${C.blue},#1d4ed8)`,border:'none',color:C.white,borderRadius:6,cursor:'pointer',fontFamily:'inherit',textTransform:'uppercase',letterSpacing:1,boxShadow:`0 3px 10px ${C.blue}44`}}>🖨 Export Attendance Sheet</button>
+            <button onClick={()=>printPayslip(showPayslip.emp,showPayslip.rec,supabase)} style={{padding:'9px 22px',fontSize:11,fontWeight:800,background:`linear-gradient(135deg,${C.accent},${C.midGreen})`,border:'none',color:C.white,borderRadius:6,cursor:'pointer',fontFamily:'inherit',textTransform:'uppercase',letterSpacing:1,boxShadow:`0 3px 10px ${C.accent}44`}}><Ic n="print" sp/>Export Payslip</button>
+            <button onClick={()=>printAttendanceSheet(showPayslip.emp,showPayslip.rec,supabase)} style={{padding:'9px 22px',fontSize:11,fontWeight:800,background:`linear-gradient(135deg,${C.blue},#1d4ed8)`,border:'none',color:C.white,borderRadius:6,cursor:'pointer',fontFamily:'inherit',textTransform:'uppercase',letterSpacing:1,boxShadow:`0 3px 10px ${C.blue}44`}}><Ic n="print" sp/>Export Attendance Sheet</button>
           </div>
         </ModalShell>
       )}
@@ -3305,7 +3306,7 @@ export default function PayrollPage(){
             return (
               <div style={{background:`${C.blue}08`,border:`1px solid ${C.blue}33`,borderRadius:8,padding:'12px 16px',marginBottom:14,fontSize:11}}>
                 <div style={{fontWeight:800,color:C.gray,textTransform:'uppercase',fontSize:10,marginBottom:8}}>Hours & Pay</div>
-                {!empForRec && <div style={{color:C.amber,fontSize:10,marginBottom:8}}>⚠ Select an employee above to enable auto-calculation from hours.</div>}
+                {!empForRec && <div style={{color:C.amber,fontSize:10,marginBottom:8}}><Ic n="alert" sp/>Select an employee above to enable auto-calculation from hours.</div>}
                 <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:8,alignItems:'end',background:C.white,borderRadius:6,padding:8,marginBottom:8}}>
                   {pairInput('Regular Days','days_worked','Regular Pay (₱)','regular_pay', d=>d*dailyRate)}
                   {pairInput('OT Hours','overtime_hours','OT Pay (₱)','overtime_pay', h=>h*hourlyRate*1.25)}
@@ -3341,12 +3342,12 @@ export default function PayrollPage(){
           </div>
           {selectedRec && Number(recForm.loan_deduction||0)>0 && recPaymentHistory.loans.length===0 && (
             <div style={{marginBottom:14,padding:'8px 12px',background:`${C.amber}12`,border:`1px solid ${C.amber}44`,borderRadius:6,fontSize:11,color:C.amber}}>
-              ⚠ This record shows ₱{fmt(recForm.loan_deduction)} loan deduction, but no actual loan payment is on file for it — there's no loan behind this number. Correct or clear it above; it won't appear in the payment-history section since there's nothing to link it to.
+              <Ic n="alert" sp/>This record shows ₱{fmt(recForm.loan_deduction)} loan deduction, but no actual loan payment is on file for it — there's no loan behind this number. Correct or clear it above; it won't appear in the payment-history section since there's nothing to link it to.
             </div>
           )}
           {selectedRec && Number(recForm.cash_advance_deduction||0)>0 && recPaymentHistory.cas.length===0 && (
             <div style={{marginBottom:14,padding:'8px 12px',background:`${C.amber}12`,border:`1px solid ${C.amber}44`,borderRadius:6,fontSize:11,color:C.amber}}>
-              ⚠ This record shows ₱{fmt(recForm.cash_advance_deduction)} cash advance deduction, but no actual advance payment is on file for it.
+              <Ic n="alert" sp/>This record shows ₱{fmt(recForm.cash_advance_deduction)} cash advance deduction, but no actual advance payment is on file for it.
             </div>
           )}
 
@@ -3362,7 +3363,7 @@ export default function PayrollPage(){
               <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
                 {(recForm.leave_dates||[]).map((d:string)=>(
                   <span key={d} style={{padding:'4px 10px',borderRadius:20,background:`${C.blue}12`,border:`1px solid ${C.blue}44`,color:C.blue,fontSize:11,fontWeight:700,display:'flex',alignItems:'center',gap:6}}>
-                    {d} <button onClick={()=>rf('leave_dates')((recForm.leave_dates||[]).filter((x:string)=>x!==d))} style={{background:'none',border:'none',color:C.blue,cursor:'pointer',fontWeight:900,padding:0}}>✕</button>
+                    {d} <button onClick={()=>rf('leave_dates')((recForm.leave_dates||[]).filter((x:string)=>x!==d))} style={{background:'none',border:'none',color:C.blue,cursor:'pointer',fontWeight:900,padding:0}}><Ic n="x"/></button>
                   </span>
                 ))}
               </div>
@@ -3382,7 +3383,7 @@ export default function PayrollPage(){
                     {DEDUCTION_PRESETS.map(p=><option key={p} value={p}>{p}</option>)}
                   </select>
                   <input type="number" value={line.amount} onChange={e=>rf('deduction_lines')((recForm.deduction_lines||[]).map((l:any,j:number)=>j===i?{...l,amount:Number(e.target.value)}:l))} onFocus={e=>e.target.select()} style={{padding:'7px 9px',border:`1.5px solid ${C.lightGray}`,borderRadius:6,fontSize:12}}/>
-                  <button onClick={()=>rf('deduction_lines')((recForm.deduction_lines||[]).filter((_:any,j:number)=>j!==i))} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:6,padding:'6px 10px',cursor:'pointer'}}>✕</button>
+                  <button onClick={()=>rf('deduction_lines')((recForm.deduction_lines||[]).filter((_:any,j:number)=>j!==i))} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:6,padding:'6px 10px',cursor:'pointer'}}><Ic n="x"/></button>
                 </div>
                 {isCustom && <input value={line.label} onChange={e=>rf('deduction_lines')((recForm.deduction_lines||[]).map((l:any,j:number)=>j===i?{...l,label:e.target.value.toUpperCase()}:l))} onFocus={e=>e.target.select()} onBlur={e=>{if(!e.target.value.trim()) rf('deduction_lines')((recForm.deduction_lines||[]).map((l:any,j:number)=>j===i?{...l,label:'N/A'}:l))}} style={{marginTop:6,width:'100%',padding:'7px 9px',border:`1.5px solid ${C.amber}`,borderRadius:6,fontSize:12,boxSizing:'border-box'}}/>}
               </div>
@@ -3393,7 +3394,7 @@ export default function PayrollPage(){
           {/* Cash advance deduction allocation — only for NEW records */}
           {!selectedRec && recForm.employee_id && openCAsForSelected.length>0 && (
             <div style={{marginBottom:14}}>
-              <div style={{fontSize:10,fontWeight:800,letterSpacing:1.5,color:C.amber,textTransform:'uppercase',marginBottom:8}}>⚠ Open Cash Advances — allocate deduction this cycle</div>
+              <div style={{fontSize:10,fontWeight:800,letterSpacing:1.5,color:C.amber,textTransform:'uppercase',marginBottom:8}}><Ic n="alert" sp/>Open Cash Advances — allocate deduction this cycle</div>
               {openCAsForSelected.map(ca=>(
                 <div key={ca.id} style={{display:'flex',alignItems:'center',gap:10,marginBottom:8,padding:'8px 12px',background:`${C.amber}08`,borderRadius:8,border:`1px solid ${C.amber}33`}}>
                   <div style={{flex:1}}>
@@ -3428,7 +3429,7 @@ export default function PayrollPage(){
                     await fetchAll()
                   }} style={{padding:'5px 8px',border:`1.5px solid ${C.lightGray}`,borderRadius:6,fontSize:11}}/>
                   <span style={{fontSize:9,color:C.gray}}>edit & tab out to save</span>
-                  <button onClick={()=>deleteRecLoanPayment(lp.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:6,padding:'5px 9px',cursor:'pointer',fontSize:11}}>✕</button>
+                  <button onClick={()=>deleteRecLoanPayment(lp.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:6,padding:'5px 9px',cursor:'pointer',fontSize:11}}><Ic n="x"/></button>
                 </div>
               ))}
               {recPaymentHistory.cas.map(cp=>(
@@ -3445,7 +3446,7 @@ export default function PayrollPage(){
                     await fetchAll()
                   }} style={{padding:'5px 8px',border:`1.5px solid ${C.lightGray}`,borderRadius:6,fontSize:11}}/>
                   <span style={{fontSize:9,color:C.gray}}>edit & tab out to save</span>
-                  <button onClick={()=>deleteRecCAPayment(cp.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:6,padding:'5px 9px',cursor:'pointer',fontSize:11}}>✕</button>
+                  <button onClick={()=>deleteRecCAPayment(cp.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:6,padding:'5px 9px',cursor:'pointer',fontSize:11}}><Ic n="x"/></button>
                 </div>
               ))}
               <div style={{fontSize:10,color:C.gray,marginTop:4}}>Editing or deleting here correctly restores the loan/advance balance — this is the real ledger, not just the number shown on the payslip.</div>
@@ -3507,7 +3508,7 @@ export default function PayrollPage(){
                 <label style={{fontSize:9,color:C.gray,fontWeight:700}}>÷ Working Days</label>
                 <input type="number" value={monthlyDivisor} onChange={e=>setMonthlyDivisor(Number(e.target.value))} onFocus={e=>e.target.select()} style={{width:90,padding:'7px 9px',border:`1.5px solid ${C.lightGray}`,borderRadius:6,fontSize:12,display:'block',marginTop:3}}/>
               </div>
-              <button type="button" onClick={()=>{ if(monthlyCalc>0&&monthlyDivisor>0) ef('rate')(round2(monthlyCalc/monthlyDivisor)) }} style={{padding:'8px 16px',fontSize:11,fontWeight:700,background:`${C.blue}18`,border:`1px solid ${C.blue}44`,color:C.blue,borderRadius:6,cursor:'pointer'}}>Use as Daily Rate →</button>
+              <button type="button" onClick={()=>{ if(monthlyCalc>0&&monthlyDivisor>0) ef('rate')(round2(monthlyCalc/monthlyDivisor)) }} style={{padding:'8px 16px',fontSize:11,fontWeight:700,background:`${C.blue}18`,border:`1px solid ${C.blue}44`,color:C.blue,borderRadius:6,cursor:'pointer'}}>Use as Daily Rate<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
               {monthlyCalc>0 && monthlyDivisor>0 && <span style={{fontSize:11,color:C.gray}}>= {fmt(round2(monthlyCalc/monthlyDivisor))}/day</span>}
             </div>
           </div>
@@ -3538,7 +3539,7 @@ export default function PayrollPage(){
                   <input type="date" value={r.effective_from} onChange={e=>setRateRows(rs=>rs.map((x,j)=>j===i?{...x,effective_from:e.target.value}:x))} style={{padding:'6px 8px',border:`1.5px solid ${C.lightGray}`,borderRadius:6,fontSize:12}}/>
                   <span style={{fontSize:10,color:C.gray}}>₱/day</span>
                   <input type="number" value={r.rate} placeholder="rate" onChange={e=>setRateRows(rs=>rs.map((x,j)=>j===i?{...x,rate:e.target.value}:x))} onFocus={e=>e.target.select()} style={{width:100,padding:'6px 8px',border:`1.5px solid ${r.rate?C.lightGray:C.amber}`,borderRadius:6,fontSize:12}}/>
-                  <button type="button" onClick={()=>setRateRows(rs=>rs.filter((_,j)=>j!==i))} style={{background:`${C.red}12`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'3px 8px',cursor:'pointer',fontSize:10}}>✕</button>
+                  <button type="button" onClick={()=>setRateRows(rs=>rs.filter((_,j)=>j!==i))} style={{background:`${C.red}12`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'3px 8px',cursor:'pointer',fontSize:10}}><Ic n="x"/></button>
                 </div>
               ))}
             </div>
@@ -3610,7 +3611,7 @@ export default function PayrollPage(){
             <div style={{marginBottom:14}}>
               <label style={{fontSize:10,fontWeight:800,letterSpacing:1.5,color:C.gray,textTransform:'uppercase',display:'block',marginBottom:5}}>Reference Number</label>
               <input value={caForm.id} onChange={e=>{const v=e.target.value.toUpperCase(); caf('id')(v); checkCaId(v)}} onFocus={e=>e.target.select()} style={inputStyle}/>
-              {caForm.id && <div style={{fontSize:10,marginTop:5,fontWeight:700,color:caIdAvailable?C.accent:C.red}}>{caIdAvailable?'✓ Available':'⚠ Already in use'}</div>}
+              {caForm.id && <div style={{fontSize:10,marginTop:5,fontWeight:700,color:caIdAvailable?C.accent:C.red}}>{caIdAvailable?<><Ic n="check" sp/>{'Available'}</>:<><Ic n="alert" sp/>{'Already in use'}</>}</div>}
             </div>
             <Field label="Date Issued" type="date" value={caForm.date_issued} onChange={caf('date_issued')}/>
             <Field label="Amount (₱)" type="number" value={caForm.amount} onChange={caf('amount')} span/>
@@ -3671,7 +3672,7 @@ export default function PayrollPage(){
                     <td style={{padding:'8px 10px'}}><span style={{padding:'2px 8px',borderRadius:20,background:p.method==='Payroll Deduction'?`${C.purple}18`:`${C.accent}18`,color:p.method==='Payroll Deduction'?C.purple:C.accent,fontSize:10,fontWeight:800}}>{p.method}</span></td>
                     <td style={{padding:'8px 10px',fontWeight:800,color:C.dark}}>{fmt(p.amount)}</td>
                     <td style={{padding:'8px 10px',color:C.gray,fontSize:11}}>{p.notes||'—'}</td>
-                    <td style={{padding:'8px 10px'}}>{canEdit&&<button onClick={()=>deleteLedgerPayment(p.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'4px 9px',cursor:'pointer',fontSize:10,fontWeight:700}}>✕</button>}</td>
+                    <td style={{padding:'8px 10px'}}>{canEdit&&<button onClick={()=>deleteLedgerPayment(p.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'4px 9px',cursor:'pointer',fontSize:10,fontWeight:700}}><Ic n="x"/></button>}</td>
                   </tr>
                 ))}</tbody>
               </table>}

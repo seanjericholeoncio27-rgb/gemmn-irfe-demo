@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
+import Ic from '@/components/Icon'
 import { SkeletonPanel } from '@/components/Skeleton'
 import { createClient } from '@/lib/supabase'
 import { MODULES } from '@/lib/permissions'
@@ -269,13 +270,13 @@ export default function UserAccessPage() {
                                 onFocus={e=>e.target.select()}
                                 onKeyDown={e => { if (e.key === 'Enter') saveEditName(u); if (e.key === 'Escape') cancelEditName() }}
                                 style={{ padding: '5px 9px', border: `1.5px solid ${C.accent}`, borderRadius: 6, fontSize: 12, fontFamily: 'inherit', width: 140 }} />
-                              <button onClick={() => saveEditName(u)} disabled={saving === u.id} style={{ padding: '5px 9px', fontSize: 11, fontWeight: 800, background: `${C.accent}18`, border: `1px solid ${C.accent}44`, color: C.accent, borderRadius: 6, cursor: 'pointer' }}>✓</button>
-                              <button onClick={cancelEditName} style={{ padding: '5px 9px', fontSize: 11, fontWeight: 800, background: `${C.gray}18`, border: `1px solid ${C.gray}44`, color: C.gray, borderRadius: 6, cursor: 'pointer' }}>✕</button>
+                              <button onClick={() => saveEditName(u)} disabled={saving === u.id} style={{ padding: '5px 9px', fontSize: 11, fontWeight: 800, background: `${C.accent}18`, border: `1px solid ${C.accent}44`, color: C.accent, borderRadius: 6, cursor: 'pointer' }}><Ic n="check"/></button>
+                              <button onClick={cancelEditName} style={{ padding: '5px 9px', fontSize: 11, fontWeight: 800, background: `${C.gray}18`, border: `1px solid ${C.gray}44`, color: C.gray, borderRadius: 6, cursor: 'pointer' }}><Ic n="x"/></button>
                             </div>
                           ) : (
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                               <span>{u.full_name}{isSelf && <span style={{ fontSize: 10, color: C.gray, fontWeight: 600 }}> (you)</span>}</span>
-                              {!locked && <button onClick={() => startEditName(u)} title="Edit display name" style={{ background: 'none', border: 'none', color: C.gray, cursor: 'pointer', fontSize: 12, padding: 2 }}>✏️</button>}
+                              {!locked && <button onClick={() => startEditName(u)} title="Edit display name" style={{ background: 'none', border: 'none', color: C.gray, cursor: 'pointer', fontSize: 12, padding: 2 }}><Ic n="edit"/></button>}
                             </div>
                           )}
                         </td>
@@ -283,7 +284,7 @@ export default function UserAccessPage() {
                         <td style={{ padding: '10px 12px', color: C.gray, fontSize: 11 }}>{u.email?.endsWith('@gemmn.local') ? <span title={u.email}>username-only</span> : (u.email || '—')}</td>
                         <td style={{ padding: '10px 12px' }}>
                           {locked
-                            ? <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Badge label={u.roles?.label || u.role} tone="plain" /><span style={{ fontSize: 10, color: C.gray }}>🔒 locked</span></div>
+                            ? <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Badge label={u.roles?.label || u.role} tone="plain" /><span style={{ fontSize: 10, color: C.gray }}><Ic n="lock" sp/>locked</span></div>
                             : <select value={u.role} disabled={saving === u.id} onChange={e => changeRole(u, e.target.value)}
                                 style={{ padding: '6px 10px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontFamily: 'inherit', background: '#fafcfb' }}>
                                 {roles.filter(r => !r.full_access && (r.name !== 'pending' || u.role === 'pending')).map(r => <option key={r.name} value={r.name}>{r.label}</option>)}
@@ -300,7 +301,7 @@ export default function UserAccessPage() {
                               </button>
                               <button onClick={() => deleteUser(u)} disabled={saving === u.id || isSelf} title="Permanently delete this login"
                                 style={{ padding: '6px 10px', fontSize: 11, fontWeight: 700, borderRadius: 6, cursor: isSelf ? 'not-allowed' : 'pointer', border: `1.5px solid ${C.gray}44`, background: `${C.gray}12`, color: C.gray, opacity: isSelf ? 0.4 : 1 }}>
-                                🗑 Delete
+                                <Ic n="trash" sp/>Delete
                               </button>
                             </div>}
                         </td>
@@ -328,7 +329,7 @@ export default function UserAccessPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span style={{ fontWeight: 900, fontSize: 13, color: C.dark }}>{r.label}</span>
-                    {r.is_system && <span style={{ fontSize: 9, color: C.gray, fontWeight: 700 }}>🔒 SYSTEM ROLE</span>}
+                    {r.is_system && <span style={{ fontSize: 9, color: C.gray, fontWeight: 700 }}><Ic n="lock" sp/>SYSTEM ROLE</span>}
                     {r.full_access && <Badge label="Full Access" tone="plain" />}
                   </div>
                   {!r.is_system && (
@@ -346,14 +347,14 @@ export default function UserAccessPage() {
                       if (!canView) return <span key={m.key} style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 12, background: C.lightGray, color: C.gray }}>{m.label}</span>
                       return (
                         <span key={m.key} style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 12, background: canEditThis ? `${C.accent}18` : `${C.blue}12`, color: canEditThis ? C.accent : C.blue }}>
-                          {m.label}{canEditThis ? ' ✎' : ' 👁'}
+                          {m.label}{canEditThis ? <>{' '}<Ic n="edit"/></> : <>{' '}<Ic n="eye"/></>}
                         </span>
                       )
                     })}
                   </div>
                 )}
                 <div style={{ display: 'flex', gap: 14, fontSize: 10, color: C.gray }}>
-                  <span>✎ = can edit · 👁 = view only</span>
+                  <span><Ic n="edit" sp/>= can edit · <Ic n="eye" sp/>= view only</span>
                   <span>Manage Users: <b style={{ color: r.can_manage_users || r.full_access ? C.accent : C.gray }}>{r.can_manage_users || r.full_access ? 'Yes' : 'No'}</b></span>
                 </div>
               </div>
@@ -368,7 +369,7 @@ export default function UserAccessPage() {
           <div style={{ background: C.white, borderRadius: 14, width: '100%', maxWidth: 480, maxHeight: '92vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
             <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '18px 24px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ color: C.white, fontSize: 16, fontWeight: 900, letterSpacing: 1.5, textTransform: 'uppercase' }}>Add New User</div>
-              <button onClick={() => setShowAdd(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}>✕</button>
+              <button onClick={() => setShowAdd(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}><Ic n="x"/></button>
             </div>
             <div style={{ padding: 24 }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 12px' }}>
@@ -417,11 +418,11 @@ export default function UserAccessPage() {
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button type="button" onClick={() => setNewUser((p: any) => ({ ...p, mode: 'invite' }))}
                       style={{ flex: 1, padding: '9px 0', fontSize: 11, fontWeight: 800, borderRadius: 6, cursor: 'pointer', border: `1.5px solid ${newUser.mode === 'invite' ? C.accent : C.lightGray}`, background: newUser.mode === 'invite' ? C.accent : C.white, color: newUser.mode === 'invite' ? C.white : C.gray }}>
-                      ✉️ Email Invite
+                      <Ic n="mail" sp/>Email Invite
                     </button>
                     <button type="button" onClick={() => setNewUser((p: any) => ({ ...p, mode: 'create' }))}
                       style={{ flex: 1, padding: '9px 0', fontSize: 11, fontWeight: 800, borderRadius: 6, cursor: 'pointer', border: `1.5px solid ${newUser.mode === 'create' ? C.accent : C.lightGray}`, background: newUser.mode === 'create' ? C.accent : C.white, color: newUser.mode === 'create' ? C.white : C.gray }}>
-                      🔑 Set Password Now
+                      <Ic n="key" sp/>Set Password Now
                     </button>
                   </div>
                 </div>
@@ -457,7 +458,7 @@ export default function UserAccessPage() {
           <div style={{ background: C.white, borderRadius: 14, width: '100%', maxWidth: 480, boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
             <div style={{ background: `linear-gradient(135deg,${C.dark},${C.purple})`, padding: '18px 24px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ color: C.white, fontSize: 16, fontWeight: 900, letterSpacing: 1.5, textTransform: 'uppercase' }}>{roleForm.name ? 'Edit Role' : 'New Custom Role'}</div>
-              <button onClick={() => setShowRoleModal(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}>✕</button>
+              <button onClick={() => setShowRoleModal(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}><Ic n="x"/></button>
             </div>
             <div style={{ padding: 24 }}>
               <div style={{ marginBottom: 14 }}>

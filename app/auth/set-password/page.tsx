@@ -3,6 +3,7 @@
 // ============================================================
 'use client'
 import { useEffect, useState } from 'react'
+import Ic from '@/components/Icon'
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 
@@ -88,7 +89,7 @@ export default function SetPasswordPage() {
 
           {status === 'invalid' && (
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: 30, marginBottom: 10 }}>⚠</div>
+              <div style={{ fontSize: 30, marginBottom: 10 }}><Ic n="alert"/></div>
               <div style={{ fontSize: 14, fontWeight: 800, color: C.dark, marginBottom: 6 }}>This invite link isn't valid</div>
               <div style={{ fontSize: 12, color: C.gray, marginBottom: 20, lineHeight: 1.6 }}>
                 It may have already been used, or it's expired. Ask an administrator to send a new invite from User Access, then open the link straight from that new email.
@@ -102,7 +103,7 @@ export default function SetPasswordPage() {
 
           {status === 'success' && (
             <div style={{ textAlign: 'center', padding: '10px 0' }}>
-              <div style={{ fontSize: 30, marginBottom: 10 }}>✓</div>
+              <div style={{ fontSize: 30, marginBottom: 10 }}><Ic n="check"/></div>
               <div style={{ fontSize: 14, fontWeight: 800, color: C.accent }}>Password set — signing you in…</div>
             </div>
           )}

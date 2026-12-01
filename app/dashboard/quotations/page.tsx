@@ -1,5 +1,6 @@
 'use client'
 import React, { useEffect, useState, useCallback, useRef } from 'react'
+import Ic from '@/components/Icon'
 import PaymentTermsField from '@/components/PaymentTermsField'
 import { SkeletonPanel } from '@/components/Skeleton'
 import { createClient } from '@/lib/supabase'
@@ -1237,7 +1238,7 @@ export default function QuotationsPage() {
   const renderMaterialRow = (item: any, idx: number) => (
                       <div key={idx} style={{ marginBottom: 8, paddingLeft: 10 }}>
                         <div style={{ display: 'grid', gridTemplateColumns: '20px 2fr 1.3fr 1fr 1fr 1.5fr auto', gap: 8, alignItems: 'center' }}>
-                          <span style={{ color: C.gray, fontSize: 11 }}>↳</span>
+                          <span style={{ color: C.gray, fontSize: 11 }}><Ic n="sub-row"/></span>
                           <input value={item.description} onFocus={e => e.target.select()} onChange={e => updateItem(idx, 'description', e.target.value)} placeholder="Material description (e.g. S/S304 SQR. TUBE)" style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontStyle: 'italic', boxSizing: 'border-box' }} />
                           <input value={item.dimension || ''} onFocus={e => e.target.select()} onChange={e => updateItem(idx, 'dimension', e.target.value.toUpperCase())} onBlur={e => { if (!e.target.value.trim()) updateItem(idx, 'dimension', 'N/A') }} style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, boxSizing: 'border-box' }} />
                           <input type="number" value={item.qty} onFocus={e => e.target.select()} onChange={e => updateItem(idx, 'qty', e.target.value)} onBlur={e => { if (!e.target.value.trim()) updateItem(idx, 'qty', '0') }} required style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, boxSizing: 'border-box' }} />
@@ -1246,7 +1247,7 @@ export default function QuotationsPage() {
                             {UNIT_OPTIONS.map(u => <option key={u} value={u}>{u}</option>)}
                           </select>
                           <input type="number" value={item.price} onFocus={e => e.target.select()} onChange={e => updateItem(idx, 'price', e.target.value)} onBlur={e => { if (!e.target.value.trim()) updateItem(idx, 'price', '0') }} required style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, boxSizing: 'border-box' }} />
-                          <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '7px 9px', cursor: 'pointer', fontWeight: 900, fontSize: 12 }}>✕</button>
+                          <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '7px 9px', cursor: 'pointer', fontWeight: 900, fontSize: 12 }}><Ic n="x"/></button>
                         </div>
                         {(() => {
                           const req = item.line_uid ? requestForLine(item.line_uid) : null
@@ -1254,7 +1255,7 @@ export default function QuotationsPage() {
                           if (approvedQuote) {
                             return (
                               <div style={{ marginLeft: 28, marginTop: 4, fontSize: 10, color: C.gray }}>
-                                ✓ Purchasing quote approved — <b style={{ color: C.dark }}>{approvedQuote.suppliers?.name}</b> at <b style={{ color: C.accent }}>{fmt(approvedQuote.quoted_price)}</b>
+                                <Ic n="check" sp/>Purchasing quote approved — <b style={{ color: C.dark }}>{approvedQuote.suppliers?.name}</b> at <b style={{ color: C.accent }}>{fmt(approvedQuote.quoted_price)}</b>
                                 {' '}{Number(item.price) === Number(approvedQuote.quoted_price)
                                   ? <span style={{ color: C.accent, fontWeight: 700 }}>· applied</span>
                                   : <button onClick={() => updateItem(idx, 'price', approvedQuote.quoted_price)} style={{ background: 'none', border: 'none', color: C.blue, cursor: 'pointer', fontSize: 10, fontWeight: 700, textDecoration: 'underline', padding: 0 }}>use this price</button>}
@@ -1262,17 +1263,17 @@ export default function QuotationsPage() {
                             )
                           }
                           if (req) {
-                            return <div style={{ marginLeft: 28, marginTop: 4, fontSize: 10, color: C.purple }}>⏳ Sent to Purchasing for a quote — status: {req.status}</div>
+                            return <div style={{ marginLeft: 28, marginTop: 4, fontSize: 10, color: C.purple }}><Ic n="hourglass" sp/>Sent to Purchasing for a quote — status: {req.status}</div>
                           }
                           return (
                             <div style={{ marginLeft: 28, marginTop: 4 }}>
-                              <button onClick={() => sendMaterialToPurchasing(item)} style={{ background: `${C.purple}12`, border: `1px solid ${C.purple}44`, color: C.purple, borderRadius: 5, padding: '3px 9px', cursor: 'pointer', fontSize: 10, fontWeight: 700 }}>📨 Request Supplier Quote</button>
+                              <button onClick={() => sendMaterialToPurchasing(item)} style={{ background: `${C.purple}12`, border: `1px solid ${C.purple}44`, color: C.purple, borderRadius: 5, padding: '3px 9px', cursor: 'pointer', fontSize: 10, fontWeight: 700 }}><Ic n="send" sp/>Request Supplier Quote</button>
                             </div>
                           )
                         })()}
                         {(() => {
                           if (!Number(item.price) && !(item.line_uid && approvedQuoteForLine(item.line_uid))) return (
-                            <div style={{ marginLeft: 28, marginTop: 4, fontSize: 10, fontWeight: 700, color: C.amber }}>⏳ Awaiting quote — ₱0 is fine in Draft</div>
+                            <div style={{ marginLeft: 28, marginTop: 4, fontSize: 10, fontWeight: 700, color: C.amber }}><Ic n="hourglass" sp/>Awaiting quote — ₱0 is fine in Draft</div>
                           )
                           return null
                         })()}
@@ -1284,7 +1285,7 @@ export default function QuotationsPage() {
                           const cheapest = matches[0]
                           return (
                             <div style={{ marginLeft: 28, marginTop: 4, fontSize: 10, color: C.gray }}>
-                              💰 Purchasing has this from <b style={{ color: C.dark }}>{cheapest.suppliers?.name}</b> at <b style={{ color: C.accent }}>{fmt(cheapest.price)}</b>
+                              <Ic n="coins" sp/>Purchasing has this from <b style={{ color: C.dark }}>{cheapest.suppliers?.name}</b> at <b style={{ color: C.accent }}>{fmt(cheapest.price)}</b>
                               {' '}<button onClick={() => updateItem(idx, 'price', cheapest.price)} style={{ background: 'none', border: 'none', color: C.blue, cursor: 'pointer', fontSize: 10, fontWeight: 700, textDecoration: 'underline', padding: 0 }}>use this price</button>
                               {matches.length > 1 && <span> · {matches.length - 1} other supplier{matches.length > 2 ? 's' : ''} on file</span>}
                             </div>
@@ -1443,7 +1444,7 @@ export default function QuotationsPage() {
         const soon = expiring.length - expired
         return (
           <div style={{ background: `${C.amber}12`, border: `1px solid ${C.amber}44`, borderRadius: 10, padding: '12px 18px', marginBottom: 16, fontSize: 12, color: C.amber, fontWeight: 700 }}>
-            ⚠ {expired > 0 && `${expired} quotation${expired === 1 ? '' : 's'} expired`}{expired > 0 && soon > 0 && ' · '}{soon > 0 && `${soon} expiring within 3 days`} — client hasn't responded yet.
+            <Ic n="alert" sp/>{expired > 0 && `${expired} quotation${expired === 1 ? '' : 's'} expired`}{expired > 0 && soon > 0 && ' · '}{soon > 0 && `${soon} expiring within 3 days`} — client hasn't responded yet.
           </div>
         )
       })()}
@@ -1468,11 +1469,11 @@ export default function QuotationsPage() {
               <option value="">All Clients</option>
               {Array.from(new Set(quotations.map(q => q.company_name || q.client).filter(Boolean))).sort().map(c => <option key={c} value={c}>{c}</option>)}
             </select>
-            <button onClick={() => setShowDirectory(true)} style={{ padding: '9px 16px', background: C.white, border: `1.5px solid ${C.blue}`, borderRadius: 6, color: C.blue, fontSize: 11, fontWeight: 800, letterSpacing: 1.5, textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' }}>📇 Company Directory</button>
-            {canEdit && <button onClick={openImport} style={{ padding: '9px 16px', background: C.white, border: `1.5px solid ${C.purple}`, borderRadius: 6, color: C.purple, fontSize: 11, fontWeight: 800, letterSpacing: 1.5, textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' }}>📥 Import from Excel</button>}
+            <button onClick={() => setShowDirectory(true)} style={{ padding: '9px 16px', background: C.white, border: `1.5px solid ${C.blue}`, borderRadius: 6, color: C.blue, fontSize: 11, fontWeight: 800, letterSpacing: 1.5, textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' }}><Ic n="contact" sp/>Company Directory</button>
+            {canEdit && <button onClick={openImport} style={{ padding: '9px 16px', background: C.white, border: `1.5px solid ${C.purple}`, borderRadius: 6, color: C.purple, fontSize: 11, fontWeight: 800, letterSpacing: 1.5, textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' }}><Ic n="import" sp/>Import from Excel</button>}
             {canEdit && (
               <button onClick={() => { setBatchMode(m => !m); setBatchSelected({}) }} style={{ padding: '9px 16px', background: batchMode ? C.amber : C.white, border: `1.5px solid ${C.amber}`, borderRadius: 6, color: batchMode ? C.white : C.amber, fontSize: 11, fontWeight: 800, letterSpacing: 1.5, textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' }}>
-                {batchMode ? '✕ Cancel Batch Select' : '☑ Batch Select'}
+                {batchMode ? <><Ic n="x" sp/>{'Cancel Batch Select'}</> : <><Ic n="check-square" sp/>{'Batch Select'}</>}
               </button>
             )}
             {canEdit && <button onClick={openNew} style={{ padding: '9px 20px', background: `linear-gradient(135deg,${C.accent},${C.midGreen})`, border: 'none', borderRadius: 6, color: C.white, fontSize: 11, fontWeight: 800, letterSpacing: 1.5, textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit', boxShadow: `0 3px 10px ${C.accent}44` }}>+ New Quotation</button>}
@@ -1485,8 +1486,8 @@ export default function QuotationsPage() {
         )}
         {batchSuccess && (
           <div style={{ fontSize: 11, color: C.darkGreen, fontWeight: 700, marginBottom: 10, background: `${C.accent}10`, border: `1px solid ${C.accent}33`, borderRadius: 6, padding: '8px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span>✓ {batchSuccess.count} quotation{batchSuccess.count === 1 ? '' : 's'} approved and tagged with PO <b>{batchSuccess.po}</b>. Head to Projects → "New Project from PO" (or "Attach another quotation" on an existing one) and enter <b>{batchSuccess.po}</b> — they'll already be listed, ready to check and attach.</span>
-            <button onClick={() => setBatchSuccess(null)} style={{ background: 'none', border: 'none', color: C.darkGreen, cursor: 'pointer', fontWeight: 800, fontSize: 13 }}>✕</button>
+            <span><Ic n="check" sp/>{batchSuccess.count} quotation{batchSuccess.count === 1 ? '' : 's'} approved and tagged with PO <b>{batchSuccess.po}</b>. Head to Projects → "New Project from PO" (or "Attach another quotation" on an existing one) and enter <b>{batchSuccess.po}</b> — they'll already be listed, ready to check and attach.</span>
+            <button onClick={() => setBatchSuccess(null)} style={{ background: 'none', border: 'none', color: C.darkGreen, cursor: 'pointer', fontWeight: 800, fontSize: 13 }}><Ic n="x"/></button>
           </div>
         )}
         {!loading && quotations.length > 0 && (
@@ -1506,7 +1507,7 @@ export default function QuotationsPage() {
                   <span style={{ flex: 1 }} />
                   <button onClick={() => viewQuotation(sq)} style={{ padding: '5px 12px', fontSize: 10, fontWeight: 700, background: `${C.accent}18`, border: `1px solid ${C.accent}44`, color: C.accent, borderRadius: 5, cursor: 'pointer' }}>View</button>
                   {canEdit && <button onClick={() => openEdit(sq)} style={{ padding: '5px 12px', fontSize: 10, fontWeight: 700, background: `${C.blue}18`, border: `1px solid ${C.blue}44`, color: C.blue, borderRadius: 5, cursor: 'pointer' }}>Edit</button>}
-                  <button onClick={() => setRowSel(null)} style={{ padding: '5px 9px', fontSize: 10, fontWeight: 700, background: 'none', border: 'none', color: C.gray, cursor: 'pointer' }}>✕ Clear</button>
+                  <button onClick={() => setRowSel(null)} style={{ padding: '5px 9px', fontSize: 10, fontWeight: 700, background: 'none', border: 'none', color: C.gray, cursor: 'pointer' }}><Ic n="x" sp/>Clear</button>
                 </div>
               )
             })()}
@@ -1545,7 +1546,7 @@ export default function QuotationsPage() {
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       <button onClick={() => viewQuotation(q)} style={{ padding: '4px 10px', fontSize: 10, fontWeight: 700, background: `${C.accent}18`, border: `1px solid ${C.accent}44`, color: C.accent, borderRadius: 4, cursor: 'pointer', fontFamily: 'inherit' }}>View</button>
                       {canEdit && <button onClick={() => openEdit(q)} style={{ padding: '4px 10px', fontSize: 10, fontWeight: 700, background: `${C.blue}18`, border: `1px solid ${C.blue}44`, color: C.blue, borderRadius: 4, cursor: 'pointer', fontFamily: 'inherit' }}>Edit</button>}
-                      {canEdit && q.status === 'Approved' && <button onClick={() => convertToInvoice(q)} style={{ padding: '4px 10px', fontSize: 10, fontWeight: 700, background: `${C.purple}18`, border: `1px solid ${C.purple}44`, color: C.purple, borderRadius: 4, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>→ Invoice</button>}
+                      {canEdit && q.status === 'Approved' && <button onClick={() => convertToInvoice(q)} style={{ padding: '4px 10px', fontSize: 10, fontWeight: 700, background: `${C.purple}18`, border: `1px solid ${C.purple}44`, color: C.purple, borderRadius: 4, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}><Ic n="arrow-right" sp/>Invoice</button>}
                     </div>
                   </td>
                 </tr>
@@ -1553,9 +1554,9 @@ export default function QuotationsPage() {
             </table></>}
         {!loading && pageCount > 1 && (
           <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10, marginTop: 18 }}>
-            <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={currentPage === 1} style={{ padding: '7px 14px', borderRadius: 8, border: `1.5px solid ${C.lightGray}`, background: C.white, color: currentPage === 1 ? C.lightGray : C.dark, fontSize: 11, fontWeight: 700, cursor: currentPage === 1 ? 'default' : 'pointer' }}>← Prev</button>
+            <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={currentPage === 1} style={{ padding: '7px 14px', borderRadius: 8, border: `1.5px solid ${C.lightGray}`, background: C.white, color: currentPage === 1 ? C.lightGray : C.dark, fontSize: 11, fontWeight: 700, cursor: currentPage === 1 ? 'default' : 'pointer' }}><Ic n="arrow-left" sp/>Prev</button>
             <span style={{ fontSize: 11, fontWeight: 700, color: C.gray }}>Page {currentPage} of {pageCount}</span>
-            <button onClick={() => setPage(p => Math.min(pageCount, p + 1))} disabled={currentPage === pageCount} style={{ padding: '7px 14px', borderRadius: 8, border: `1.5px solid ${C.lightGray}`, background: C.white, color: currentPage === pageCount ? C.lightGray : C.dark, fontSize: 11, fontWeight: 700, cursor: currentPage === pageCount ? 'default' : 'pointer' }}>Next →</button>
+            <button onClick={() => setPage(p => Math.min(pageCount, p + 1))} disabled={currentPage === pageCount} style={{ padding: '7px 14px', borderRadius: 8, border: `1.5px solid ${C.lightGray}`, background: C.white, color: currentPage === pageCount ? C.lightGray : C.dark, fontSize: 11, fontWeight: 700, cursor: currentPage === pageCount ? 'default' : 'pointer' }}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
           </div>
         )}
       </div>
@@ -1575,7 +1576,7 @@ export default function QuotationsPage() {
           <div style={{ background: C.white, borderRadius: 14, width: '100%', maxWidth: 460, boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
             <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '18px 24px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ color: C.white, fontSize: 14, fontWeight: 900, letterSpacing: 1 }}>SET PO FOR {batchSelectedIds.length} QUOTATION{batchSelectedIds.length === 1 ? '' : 'S'}</div>
-              <button onClick={() => setShowBatchPO(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', fontSize: 15 }}>✕</button>
+              <button onClick={() => setShowBatchPO(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', fontSize: 15 }}><Ic n="x"/></button>
             </div>
             <div style={{ padding: 24 }}>
               <div style={{ fontSize: 11, color: C.gray, marginBottom: 14 }}>
@@ -1604,7 +1605,7 @@ export default function QuotationsPage() {
           <div style={{ background: C.white, borderRadius: 14, width: '100%', maxWidth: 780, maxHeight: '92vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
             <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '18px 24px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ color: C.white, fontSize: 16, fontWeight: 900, letterSpacing: 1.5 }}>QUOTATION — {showPrint.id}</div>
-              <button onClick={() => setShowPrint(null)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}>✕</button>
+              <button onClick={() => setShowPrint(null)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}><Ic n="x"/></button>
             </div>
             <div style={{ padding: 24 }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16, background: '#f9fbf9', borderRadius: 8, padding: '14px 18px' }}>
@@ -1629,7 +1630,7 @@ export default function QuotationsPage() {
                     <tr style={{ background: '#fbfdfb' }}>
                     <td></td><td style={{ padding: '5px 12px 5px 26px', fontStyle: 'italic', color: C.gray, fontSize: 11 }}>
                       {it.description}{it.dimension && <span style={{ color: C.blue }}> — {it.dimension}</span>}
-                      {it.show_on_export && <span style={{ marginLeft: 8, fontSize: 9, fontWeight: 700, color: C.accent }}>✓ on export</span>}
+                      {it.show_on_export && <span style={{ marginLeft: 8, fontSize: 9, fontWeight: 700, color: C.accent }}><Ic n="check" sp/>on export</span>}
                     </td>
                     <td></td><td></td><td></td><td></td></tr></React.Fragment>
                   if (it.kind === 'note') return <tr key={i}><td></td><td colSpan={5} style={{ padding: '2px 12px 2px 40px', fontSize: 10, color: C.gray, whiteSpace: 'pre-line' }}>{it.description}</td></tr>
@@ -1653,7 +1654,7 @@ export default function QuotationsPage() {
               </div>
               <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
                 <button onClick={() => setShowPrint(null)} style={{ padding: '9px 18px', fontSize: 11, fontWeight: 800, border: `2px solid ${C.accent}`, background: 'transparent', color: C.accent, borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit', textTransform: 'uppercase', letterSpacing: 1 }}>Close</button>
-                <button onClick={() => printQuotation(showPrint, sorted)} style={{ padding: '9px 22px', fontSize: 11, fontWeight: 800, background: `linear-gradient(135deg,${C.accent},${C.midGreen})`, border: 'none', color: C.white, borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit', textTransform: 'uppercase', letterSpacing: 1 }}>🖨 Print / Export</button>
+                <button onClick={() => printQuotation(showPrint, sorted)} style={{ padding: '9px 22px', fontSize: 11, fontWeight: 800, background: `linear-gradient(135deg,${C.accent},${C.midGreen})`, border: 'none', color: C.white, borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit', textTransform: 'uppercase', letterSpacing: 1 }}><Ic n="print" sp/>Print / Export</button>
               </div>
             </div>
           </div>
@@ -1667,7 +1668,7 @@ export default function QuotationsPage() {
             <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '18px 24px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div><div style={{ color: C.accent, fontSize: 10, fontWeight: 700, letterSpacing: 2 }}>GEMMN IRFE</div>
                 <div style={{ color: C.white, fontSize: 16, fontWeight: 900, letterSpacing: 1.5, textTransform: 'uppercase' }}>{selected ? 'Edit Quotation' : 'New Quotation'}</div></div>
-              <button onClick={() => setShowModal(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}>✕</button>
+              <button onClick={() => setShowModal(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}><Ic n="x"/></button>
             </div>
             <div style={{ padding: 24 }}>
 
@@ -1680,7 +1681,7 @@ export default function QuotationsPage() {
                     style={{ width: '100%', padding: '9px 12px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 13, fontFamily: 'inherit', color: C.dark, background: selected ? '#f4f7f5' : '#fafcfb', boxSizing: 'border-box', outline: 'none' }} />
                   {!selected && form.id && (
                     <div style={{ fontSize: 10, marginTop: 5, fontWeight: 700, color: checkingId ? C.gray : (idAvailable ? C.accent : C.red) }}>
-                      {checkingId ? 'Checking…' : (idAvailable ? '✓ Available' : '⚠ Already taken')}
+                      {checkingId ? 'Checking…' : (idAvailable ? <><Ic n="check" sp/>{'Available'}</> : <><Ic n="alert" sp/>{'Already taken'}</>)}
                     </div>
                   )}
                   {!selected && form.id && form.id.length >= 2 && (() => {
@@ -1695,7 +1696,7 @@ export default function QuotationsPage() {
                             style={{ padding: '5px 8px', fontSize: 11, cursor: 'pointer', borderRadius: 4, display: 'flex', justifyContent: 'space-between' }}
                             onMouseEnter={e => e.currentTarget.style.background = `${C.accent}12`} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
                             <span><b style={{ color: C.accent }}>{c.id}</b> — {c.company_name}</span>
-                            <span style={{ color: C.blue, fontWeight: 700 }}>Click to auto-fill →</span>
+                            <span style={{ color: C.blue, fontWeight: 700 }}>Click to auto-fill<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></span>
                           </div>
                         ))}
                         {pastQuotes.length > 0 && (
@@ -1780,22 +1781,22 @@ export default function QuotationsPage() {
                     ? <>
                         <img src={form.signature_data} style={{ height: 50, background: '#fafcfb', border: `1px solid ${C.lightGray}`, borderRadius: 4 }} />
                         <span style={{ fontSize: 11, color: C.gray, flex: 1 }}>Signature attached — will appear above the name on the printed document</span>
-                        <button onClick={() => f('signature_data')(null)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '5px 9px', cursor: 'pointer', fontWeight: 900, fontSize: 11 }}>✕</button>
+                        <button onClick={() => f('signature_data')(null)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '5px 9px', cursor: 'pointer', fontWeight: 900, fontSize: 11 }}><Ic n="x"/></button>
                       </>
-                    : <span style={{ fontSize: 10, color: C.gray }}>💡 Drag &amp; drop a signature image here, or click and press <b>Ctrl+V</b> to paste it.</span>}
+                    : <span style={{ fontSize: 10, color: C.gray }}><Ic n="tip" sp/>Drag &amp; drop a signature image here, or click and press <b>Ctrl+V</b> to paste it.</span>}
                 </div>
                 {(() => {
                   const sg = signatories.find(s => s.name === form.prepared_by)
                   if (!sg || !canEdit) return null
                   const same = (sg.signature_data || null) === (form.signature_data || null)
-                  if (same) return sg.signature_data ? <div style={{ fontSize: 10, color: C.accent, marginTop: 4 }}>✓ Saved as {sg.name}&apos;s signature — fills in automatically on their documents</div> : null
+                  if (same) return sg.signature_data ? <div style={{ fontSize: 10, color: C.accent, marginTop: 4 }}><Ic n="check" sp/>Saved as {sg.name}&apos;s signature — fills in automatically on their documents</div> : null
                   return (
                     <div style={{ display: 'flex', gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
                       {form.signature_data && <button type="button" onClick={async () => {
                         const { error } = await supabase.from('signatories').update({ signature_data: form.signature_data }).eq('id', sg.id)
                         if (error) { alert(error.message); return }
                         await fetchReference()
-                      }} style={{ padding: '5px 10px', fontSize: 10, fontWeight: 700, color: C.accent, background: `${C.accent}12`, border: `1px solid ${C.accent}44`, borderRadius: 6, cursor: 'pointer' }}>💾 Save as {sg.name}&apos;s signature</button>}
+                      }} style={{ padding: '5px 10px', fontSize: 10, fontWeight: 700, color: C.accent, background: `${C.accent}12`, border: `1px solid ${C.accent}44`, borderRadius: 6, cursor: 'pointer' }}><Ic n="save" sp/>Save as {sg.name}&apos;s signature</button>}
                       {sg.signature_data && <button type="button" onClick={() => f('signature_data')(sg.signature_data)} style={{ padding: '5px 10px', fontSize: 10, fontWeight: 700, color: C.blue, background: `${C.blue}12`, border: `1px solid ${C.blue}44`, borderRadius: 6, cursor: 'pointer' }}>Use saved signature</button>}
                     </div>
                   )
@@ -1838,10 +1839,10 @@ export default function QuotationsPage() {
                               <option value="__new__">+ Add new contact person…</option>
                             </select>
                             {line && canEdit && (
-                              <button type="button" title="Edit this contact person" onClick={() => openEditAttention(i, line)} style={{ background: `${C.blue}18`, border: `1px solid ${C.blue}44`, color: C.blue, borderRadius: 6, padding: '0 12px', cursor: 'pointer', fontWeight: 800, fontSize: 11 }}>✎ Edit</button>
+                              <button type="button" title="Edit this contact person" onClick={() => openEditAttention(i, line)} style={{ background: `${C.blue}18`, border: `1px solid ${C.blue}44`, color: C.blue, borderRadius: 6, padding: '0 12px', cursor: 'pointer', fontWeight: 800, fontSize: 11 }}><Ic n="edit" sp/>Edit</button>
                             )}
                             {(lines.length > 1 || line) && (
-                              <button type="button" onClick={() => removeLine(i)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '0 12px', cursor: 'pointer', fontWeight: 900 }}>✕</button>
+                              <button type="button" onClick={() => removeLine(i)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '0 12px', cursor: 'pointer', fontWeight: 900 }}><Ic n="x"/></button>
                             )}
                           </div>
                         ))}
@@ -1896,7 +1897,7 @@ export default function QuotationsPage() {
               <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.5, color: C.gray, textTransform: 'uppercase', margin: '10px 0' }}>Line Items</div>
               <div ref={pasteRef} tabIndex={0} onPaste={handlePaste}
                 style={{ border: `1.5px dashed ${C.lightGray}`, borderRadius: 8, padding: 12, marginBottom: 10, outline: 'none' }}>
-                <div style={{ fontSize: 10, color: C.gray, marginBottom: 10 }}>💡 Click here then press <b>Ctrl+V</b> to paste a screenshot directly as a reference image — no file attachment needed.</div>
+                <div style={{ fontSize: 10, color: C.gray, marginBottom: 10 }}><Ic n="tip" sp/>Click here then press <b>Ctrl+V</b> to paste a screenshot directly as a reference image — no file attachment needed.</div>
                 {items.map((item, idx) => {
                   if (item.kind === 'image') return (
                     <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, background: '#f8faf9', borderRadius: 8, padding: 8 }}>
@@ -1908,21 +1909,21 @@ export default function QuotationsPage() {
                         <button type="button" onClick={() => updateItem(idx, 'image_scale', 100)} title="Reset to 100%" style={{ fontSize: 10, padding: '3px 7px', border: `1px solid ${C.lightGray}`, borderRadius: 4, background: C.white, color: C.gray, cursor: 'pointer' }}>100%</button>
                       </div>
 
-                      <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '6px 10px', cursor: 'pointer', fontWeight: 900 }}>✕</button>
+                      <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '6px 10px', cursor: 'pointer', fontWeight: 900 }}><Ic n="x"/></button>
                     </div>
                   )
                   if (item.kind === 'scope') return (
                     <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, background: `${C.blue}0d`, border: `1.5px solid ${C.blue}44`, borderRadius: 8, padding: 8 }}>
                       <span style={{ fontSize: 10, fontWeight: 800, color: C.blue, letterSpacing: 1, whiteSpace: 'nowrap' }}>SCOPE</span>
                       <input list="scope-presets" value={item.description || ''} onFocus={e => e.target.select()} onChange={e => updateItem(idx, 'description', e.target.value)} placeholder='e.g. Scope of Work / Fabrication of … / Repair of …' style={{ flex: 1, padding: '8px 10px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', boxSizing: 'border-box' }} />
-                      <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '7px 9px', cursor: 'pointer', fontWeight: 900, fontSize: 12 }}>✕</button>
+                      <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '7px 9px', cursor: 'pointer', fontWeight: 900, fontSize: 12 }}><Ic n="x"/></button>
                     </div>
                   )
                   if (item.kind === 'note') return (
                     <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 6, paddingLeft: 32 }}>
                       <span style={{ fontSize: 9, fontWeight: 800, color: C.gray, letterSpacing: 1, paddingTop: 8, whiteSpace: 'nowrap' }}>INFO</span>
                       <textarea value={item.description || ''} rows={1} onChange={e => updateItem(idx, 'description', e.target.value)} placeholder="Additional information (prints indented, small font, above MATERIAL)" style={{ flex: 1, padding: '5px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 10, fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' }} />
-                      <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '5px 8px', cursor: 'pointer', fontWeight: 900, fontSize: 11 }}>✕</button>
+                      <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '5px 8px', cursor: 'pointer', fontWeight: 900, fontSize: 11 }}><Ic n="x"/></button>
                     </div>
                   )
                   if (item.kind === 'material') {
@@ -1951,21 +1952,21 @@ export default function QuotationsPage() {
                           <option value="">Unit…</option>
                           {UNIT_OPTIONS.map(u => <option key={u} value={u}>{u}</option>)}
                         </select>
-                        <input type="number" value={item.price} onFocus={e => e.target.select()} onChange={e => updateItem(idx, 'price', e.target.value)} onBlur={e => { if (!e.target.value.trim()) updateItem(idx, 'price', '0') }} disabled={hasCB && !isOverridden} title={hasCB && !isOverridden ? 'Auto-computed from the Cost Builder — click 🔓 to adjust manually, or open Cost to change the underlying numbers.' : undefined}
+                        <input type="number" value={item.price} onFocus={e => e.target.select()} onChange={e => updateItem(idx, 'price', e.target.value)} onBlur={e => { if (!e.target.value.trim()) updateItem(idx, 'price', '0') }} disabled={hasCB && !isOverridden} title={hasCB && !isOverridden ? 'Auto-computed from the Cost Builder — click to adjust manually, or open Cost to change the underlying numbers.' : undefined}
                           style={{ width: '100%', padding: '8px 10px', border: `1.5px solid ${isOverridden ? C.amber : hasCB ? C.purple : C.lightGray}`, borderRadius: 6, fontSize: 12, boxSizing: 'border-box', background: isOverridden ? `${C.amber}08` : hasCB ? `${C.purple}08` : '#fff', color: isOverridden ? C.amber : hasCB ? C.purple : C.dark, fontWeight: hasCB ? 800 : 400 }} />
                         {hasCB && canEdit && (
                           <button onClick={() => updateCB(idx, { manualOverride: !isOverridden })}
                             title={isOverridden ? 'Locked to Cost Builder — click to re-sync automatically' : 'Unlock to manually adjust this price'}
                             style={{ background: isOverridden ? `${C.amber}18` : `${C.gray}12`, border: `1px solid ${isOverridden ? C.amber : C.gray}44`, color: isOverridden ? C.amber : C.gray, borderRadius: 6, padding: '8px 9px', cursor: 'pointer', fontSize: 12 }}>
-                            {isOverridden ? '🔓' : '🔒'}
+                            {isOverridden ? <Ic n="unlock"/> : <Ic n="lock"/>}
                           </button>
                         )}
                         {canEdit && <button onClick={() => toggleBuilder(idx)} title="Standardized cost builder"
-                          style={{ background: hasCB ? `${C.purple}18` : `${C.gray}12`, border: `1px solid ${hasCB ? C.purple : C.gray}44`, color: hasCB ? C.purple : C.gray, borderRadius: 6, padding: '8px 10px', cursor: 'pointer', fontWeight: 700, fontSize: 11, whiteSpace: 'nowrap' }}>⚙ {cbOpen ? 'Hide' : 'Cost'}</button>}
-                        <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '8px 10px', cursor: 'pointer', fontWeight: 900, fontSize: 12 }}>✕</button>
+                          style={{ background: hasCB ? `${C.purple}18` : `${C.gray}12`, border: `1px solid ${hasCB ? C.purple : C.gray}44`, color: hasCB ? C.purple : C.gray, borderRadius: 6, padding: '8px 10px', cursor: 'pointer', fontWeight: 700, fontSize: 11, whiteSpace: 'nowrap' }}><Ic n="settings" sp/>{cbOpen ? 'Hide' : 'Cost'}</button>}
+                        <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '8px 10px', cursor: 'pointer', fontWeight: 900, fontSize: 12 }}><Ic n="x"/></button>
                       </div>
                       <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 6, paddingLeft: 32 }}>
-                        {canEdit && <button onClick={() => addScopeAt(idx)} title="Insert a scope-of-work heading row above this item" style={{ background: `${C.blue}12`, border: `1px solid ${C.blue}44`, color: C.blue, borderRadius: 6, padding: '6px 9px', cursor: 'pointer', fontWeight: 700, fontSize: 10, whiteSpace: 'nowrap' }}>↥ Scope row</button>}
+                        {canEdit && <button onClick={() => addScopeAt(idx)} title="Insert a scope-of-work heading row above this item" style={{ background: `${C.blue}12`, border: `1px solid ${C.blue}44`, color: C.blue, borderRadius: 6, padding: '6px 9px', cursor: 'pointer', fontWeight: 700, fontSize: 10, whiteSpace: 'nowrap' }}><Ic n="insert-up" sp/>Scope row</button>}
                       </div>
 
                       {canEdit && <button onClick={() => addNoteFor(idx)} title="Add an indented, small-font information row after the description, before MATERIAL" style={{ fontSize: 10, fontWeight: 700, color: C.blue, background: 'none', border: 'none', cursor: 'pointer', marginTop: 6, marginRight: 14, padding: 0 }}>+ Info row</button>}
@@ -1977,7 +1978,7 @@ export default function QuotationsPage() {
                         <div style={{ marginTop: 6, fontSize: 10, color: C.gray }}>
                           Cost: <b style={{ color: C.dark }}>{fmt(cbResult!.totalPrice)}</b> <span style={{ color: C.gray }}>(materials {fmt(itemMaterialCost)})</span>
                           {margin !== null && <> · Margin: <b style={{ color: margin >= 0 ? C.accent : C.red }}>{margin.toFixed(1)}%</b></>}
-                          {isOverridden && <> · <b style={{ color: C.amber }}>🔓 Price manually overridden</b></>}
+                          {isOverridden && <> · <b style={{ color: C.amber }}><Ic n="unlock" sp/>Price manually overridden</b></>}
                         </div>
                       )}
 
@@ -2029,7 +2030,7 @@ export default function QuotationsPage() {
 
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                             <div style={{ fontSize: 10, fontWeight: 800, color: C.gray, textTransform: 'uppercase' }}>Labor (Lead Time Table)</div>
-                            {canEdit && <button type="button" onClick={() => { setLaborErr(''); setLaborMgrOpen(true) }} style={{ fontSize: 10, fontWeight: 700, color: C.blue, background: 'none', border: 'none', cursor: 'pointer' }}>⚙ Manage rates</button>}
+                            {canEdit && <button type="button" onClick={() => { setLaborErr(''); setLaborMgrOpen(true) }} style={{ fontSize: 10, fontWeight: 700, color: C.blue, background: 'none', border: 'none', cursor: 'pointer' }}><Ic n="settings" sp/>Manage rates</button>}
                           </div>
                           <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr auto', gap: 6, marginBottom: 4, padding: '0 8px' }}>
                             {['Process', 'Hr/s', 'Unit', 'Rate', 'Amount', ''].map(h => <span key={h} style={{ fontSize: 9, fontWeight: 700, color: C.gray, textTransform: 'uppercase' }}>{h}</span>)}
@@ -2063,7 +2064,7 @@ export default function QuotationsPage() {
                               </select>
                               <input type="number" value={l.rate} onFocus={e => e.target.select()} onChange={e => updateCBLabor(idx, lIdx, 'rate', e.target.value)} onBlur={e => { if (!e.target.value.trim()) updateCBLabor(idx, lIdx, 'rate', '0') }} style={{ padding: '6px 8px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 11, background: knownType ? `${C.accent}08` : '#fff' }} readOnly={!!knownType} />
                               <div style={{ padding: '6px 8px', fontSize: 11, fontWeight: 700, color: rowAmount > 0 ? C.dark : C.lightGray }}>{rowAmount > 0 ? fmt(rowAmount) : '—'}</div>
-                              <button onClick={() => removeCBLabor(idx, lIdx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, cursor: 'pointer', fontSize: 11 }}>✕</button>
+                              <button onClick={() => removeCBLabor(idx, lIdx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, cursor: 'pointer', fontSize: 11 }}><Ic n="x"/></button>
                             </div>
                           )})}
                           <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr auto', gap: 6, padding: '6px 8px', marginBottom: 10, borderTop: `2px solid ${C.dark}`, fontWeight: 900 }}>
@@ -2101,8 +2102,8 @@ export default function QuotationsPage() {
                               {form.vat_mode === 'included' && <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 900, color: C.purple, fontSize: 13, marginTop: 2 }}><span>× 1.12 VAT Inc → line unit price</span><span>{fmt(cbResult.unitPrice * (1 + VAT_RATE))}</span></div>}
                               {isOverridden && (
                                 <div style={{ marginTop: 8, paddingTop: 8, borderTop: `1px solid ${C.purple}33`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                  <span style={{ color: C.amber, fontWeight: 700 }}>🔓 You're charging {fmt(Number(item.price))} instead — manually overridden</span>
-                                  <button onClick={() => updateCB(idx, { manualOverride: false })} style={{ padding: '4px 10px', fontSize: 10, fontWeight: 700, background: `${C.amber}18`, border: `1px solid ${C.amber}44`, color: C.amber, borderRadius: 6, cursor: 'pointer', whiteSpace: 'nowrap' }}>↺ Re-sync to computed</button>
+                                  <span style={{ color: C.amber, fontWeight: 700 }}><Ic n="unlock" sp/>You're charging {fmt(Number(item.price))} instead — manually overridden</span>
+                                  <button onClick={() => updateCB(idx, { manualOverride: false })} style={{ padding: '4px 10px', fontSize: 10, fontWeight: 700, background: `${C.amber}18`, border: `1px solid ${C.amber}44`, color: C.amber, borderRadius: 6, cursor: 'pointer', whiteSpace: 'nowrap' }}><Ic n="undo" sp/>Re-sync to computed</button>
                                 </div>
                               )}
                             </div>
@@ -2137,7 +2138,7 @@ export default function QuotationsPage() {
                 <div>
                   <button type="button" onClick={() => setShowCommission(s => !s)}
                     style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, fontWeight: 800, letterSpacing: 1.5, color: C.gray, textTransform: 'uppercase', padding: 0, marginBottom: 5 }}>
-                    {showCommission ? '▾' : '▸'} Sales Commission <span style={{ color: C.amber, fontWeight: 700 }}>· internal only, never printed</span>
+                    {showCommission ? <Ic n="chevron-down"/> : <Ic n="chevron-right"/>} Sales Commission <span style={{ color: C.amber, fontWeight: 700 }}>· internal only, never printed</span>
                   </button>
                   {showCommission && (
                     <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr', gap: 8, background: `${C.amber}08`, border: `1px solid ${C.amber}33`, borderRadius: 8, padding: 10 }}>
@@ -2197,18 +2198,18 @@ export default function QuotationsPage() {
                       <div style={{ fontSize: 10, color: C.gray, fontStyle: 'italic', marginBottom: 4 }}>Approved — this is now the final version.</div>
                       <button type="button" onClick={() => {
                         if (window.confirm(`${selected.id} is Approved. Only unlock this if the client actually needs a revision on an in-progress project — it will supersede the approved version just like any other revision. Note: the new version will NOT automatically stay linked to this quotation's existing PO/project — that link will need to be reattached manually once the revision is re-approved. Continue?`)) setUnlockRevision(true)
-                      }} style={{ width: '100%', padding: '7px 14px', fontSize: 10, fontWeight: 700, color: C.amber, background: `${C.amber}12`, border: `1px solid ${C.amber}44`, borderRadius: 6, cursor: 'pointer' }}>🔓 Unlock for Revision</button>
+                      }} style={{ width: '100%', padding: '7px 14px', fontSize: 10, fontWeight: 700, color: C.amber, background: `${C.amber}12`, border: `1px solid ${C.amber}44`, borderRadius: 6, cursor: 'pointer' }}><Ic n="unlock" sp/>Unlock for Revision</button>
                     </div>
                   )}
                   {viewingVersion && viewingVersion.id !== selected.id && (
                     <div style={{ marginTop: 10, background: `${C.amber}12`, border: `1px solid ${C.amber}44`, borderRadius: 8, padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: 11, color: C.amber }}>⚠ Viewing V{viewingVersion.version_number} ({viewingVersion.id}) — a past, read-only version. Editing here won't do anything; export it for reference instead.</span>
-                      <button type="button" onClick={() => printQuotation(viewingVersion, viewingVersion.quotation_items||[])} style={{ padding: '5px 12px', fontSize: 10, fontWeight: 700, color: C.white, background: C.amber, border: 'none', borderRadius: 6, cursor: 'pointer', whiteSpace: 'nowrap' }}>🖨 Export This Version</button>
+                      <span style={{ fontSize: 11, color: C.amber }}><Ic n="alert" sp/>Viewing V{viewingVersion.version_number} ({viewingVersion.id}) — a past, read-only version. Editing here won't do anything; export it for reference instead.</span>
+                      <button type="button" onClick={() => printQuotation(viewingVersion, viewingVersion.quotation_items||[])} style={{ padding: '5px 12px', fontSize: 10, fontWeight: 700, color: C.white, background: C.amber, border: 'none', borderRadius: 6, cursor: 'pointer', whiteSpace: 'nowrap' }}><Ic n="print" sp/>Export This Version</button>
                     </div>
                   )}
                   {(!viewingVersion || viewingVersion.id === selected.id) && (selected.status === 'Approved' || selected.status === 'Invoiced') && (
                     <div style={{ marginTop: 10, background: `${C.amber}12`, border: `1px solid ${C.amber}44`, borderRadius: 8, padding: '10px 14px' }}>
-                      <span style={{ fontSize: 11, color: C.amber }}>⚠ This quotation is {selected.status} — read-only. Editing here won't save. Use Create New Version above (unlock first if needed) to make changes.</span>
+                      <span style={{ fontSize: 11, color: C.amber }}><Ic n="alert" sp/>This quotation is {selected.status} — read-only. Editing here won't save. Use Create New Version above (unlock first if needed) to make changes.</span>
                     </div>
                   )}
                 </div>
@@ -2232,8 +2233,8 @@ export default function QuotationsPage() {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       {attachments.map(att => (
                         <div key={att.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 10px', background: `${C.lightGray}66`, borderRadius: 6 }}>
-                          <button type="button" onClick={() => openAttachment(att)} style={{ background: 'none', border: 'none', color: C.blue, fontSize: 11, cursor: 'pointer', textAlign: 'left', textDecoration: 'underline', padding: 0 }}>📎 {att.file_name}</button>
-                          {canEdit && <button type="button" onClick={() => deleteAttachment(att, selected.id)} style={{ background: 'none', border: 'none', color: C.red, fontSize: 11, cursor: 'pointer' }}>✕</button>}
+                          <button type="button" onClick={() => openAttachment(att)} style={{ background: 'none', border: 'none', color: C.blue, fontSize: 11, cursor: 'pointer', textAlign: 'left', textDecoration: 'underline', padding: 0 }}><Ic n="clip" sp/>{att.file_name}</button>
+                          {canEdit && <button type="button" onClick={() => deleteAttachment(att, selected.id)} style={{ background: 'none', border: 'none', color: C.red, fontSize: 11, cursor: 'pointer' }}><Ic n="x"/></button>}
                         </div>
                       ))}
                     </div>
@@ -2257,13 +2258,13 @@ export default function QuotationsPage() {
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 1100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
           <div style={{ background: C.white, borderRadius: 14, width: '100%', maxWidth: 800, maxHeight: '92vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
             <div style={{ background: `linear-gradient(135deg,${C.purple},${C.dark})`, padding: '18px 24px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div><div style={{ color: '#e0d4fc', fontSize: 10, fontWeight: 700, letterSpacing: 2 }}>QUOTATION → INVOICE</div>
+              <div><div style={{ color: '#e0d4fc', fontSize: 10, fontWeight: 700, letterSpacing: 2 }}>QUOTATION<Ic n="arrow-right" style={{margin:'0 0.4em'}}/>INVOICE</div>
                 <div style={{ color: C.white, fontSize: 16, fontWeight: 900, letterSpacing: 1.5, textTransform: 'uppercase' }}>Finalize Invoice from {convertSource?.id}</div></div>
-              <button onClick={() => setShowConvert(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}>✕</button>
+              <button onClick={() => setShowConvert(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}><Ic n="x"/></button>
             </div>
             <div style={{ padding: 24 }}>
               <div style={{ background: `${C.amber}12`, border: `1px solid ${C.amber}44`, borderRadius: 8, padding: '10px 14px', fontSize: 12, color: C.dark, marginBottom: 16 }}>
-                ⚠ Review quantities and prices below — actual delivered pcs/final price often differ from the original quotation. Adjust anything before creating the invoice.
+                <Ic n="alert" sp/>Review quantities and prices below — actual delivered pcs/final price often differ from the original quotation. Adjust anything before creating the invoice.
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 14px' }}>
                 <div style={{ marginBottom: 14 }}>
@@ -2271,7 +2272,7 @@ export default function QuotationsPage() {
                   <input value={invForm.id} onFocus={e => e.target.select()} onChange={e => { const v = e.target.value.toUpperCase(); setInvForm((p: any) => ({ ...p, id: v })); checkInvId(v) }}
                     style={{ width: '100%', padding: '9px 12px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 13, fontFamily: 'inherit', boxSizing: 'border-box' }} />
                   {invForm.id && <div style={{ fontSize: 10, marginTop: 5, fontWeight: 700, color: invCheckingId ? C.gray : (invIdAvailable ? C.accent : C.red) }}>
-                    {invCheckingId ? 'Checking…' : (invIdAvailable ? '✓ Available' : '⚠ Already taken')}</div>}
+                    {invCheckingId ? 'Checking…' : (invIdAvailable ? <><Ic n="check" sp/>{'Available'}</> : <><Ic n="alert" sp/>{'Already taken'}</>)}</div>}
                 </div>
                 <div style={{ marginBottom: 14 }}>
                   <label style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.5, color: C.gray, textTransform: 'uppercase', display: 'block', marginBottom: 5 }}>Client</label>
@@ -2315,7 +2316,7 @@ export default function QuotationsPage() {
                 )
                 if (item.kind === 'material') return (
                   <div key={idx} style={{ display: 'grid', gridTemplateColumns: '20px 3fr 1fr 1fr 1.5fr', gap: 8, marginBottom: 6, alignItems: 'center', paddingLeft: 10 }}>
-                    <span style={{ color: C.gray, fontSize: 11 }}>↳</span>
+                    <span style={{ color: C.gray, fontSize: 11 }}><Ic n="sub-row"/></span>
                     <input value={item.description} onFocus={e => e.target.select()} onChange={e => updateInvItem(idx, 'description', e.target.value)} onBlur={e => { if (!e.target.value.trim()) updateInvItem(idx, 'description', 'N/A') }} style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontStyle: 'italic', boxSizing: 'border-box' }} />
                     <input type="number" value={item.qty} onFocus={e => e.target.select()} onChange={e => updateInvItem(idx, 'qty', e.target.value)} onBlur={e => { if (!e.target.value.trim()) updateInvItem(idx, 'qty', '0') }} style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, boxSizing: 'border-box' }} />
                     <select value={item.unit} onChange={e => updateInvItem(idx, 'unit', e.target.value)} style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontFamily: 'inherit', boxSizing: 'border-box' }}>
@@ -2363,7 +2364,7 @@ export default function QuotationsPage() {
             <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '18px 24px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0 }}>
               <div><div style={{ color: C.accent, fontSize: 10, fontWeight: 700, letterSpacing: 2 }}>GEMMN IRFE</div>
                 <div style={{ color: C.white, fontSize: 16, fontWeight: 900, letterSpacing: 1.5, textTransform: 'uppercase' }}>Company Directory</div></div>
-              <button onClick={() => setShowDirectory(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}>✕</button>
+              <button onClick={() => setShowDirectory(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}><Ic n="x"/></button>
             </div>
             <div style={{ padding: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
@@ -2416,7 +2417,7 @@ export default function QuotationsPage() {
             <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '16px 22px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div><div style={{ color: C.accent, fontSize: 10, fontWeight: 700, letterSpacing: 2 }}>CONTACT PERSONS</div>
                 <div style={{ color: C.white, fontSize: 15, fontWeight: 900 }}>{contactsOpenFor}</div></div>
-              <button onClick={() => { setContactsOpenFor(null); setEditingContactId(null) }} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', fontSize: 15 }}>✕</button>
+              <button onClick={() => { setContactsOpenFor(null); setEditingContactId(null) }} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', fontSize: 15 }}><Ic n="x"/></button>
             </div>
             <div style={{ padding: 20 }}>
               {(() => {
@@ -2480,7 +2481,7 @@ export default function QuotationsPage() {
           <div style={{ background: C.white, borderRadius: 14, width: '100%', maxWidth: 440, boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
             <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '16px 22px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ color: C.white, fontSize: 15, fontWeight: 900 }}>Add New Company</div>
-              <button onClick={() => setShowAddCompany(null)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', fontSize: 15 }}>✕</button>
+              <button onClick={() => setShowAddCompany(null)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', fontSize: 15 }}><Ic n="x"/></button>
             </div>
             <div style={{ padding: 22 }}>
               <div style={{ marginBottom: 12 }}>
@@ -2510,7 +2511,7 @@ export default function QuotationsPage() {
           <div style={{ background: C.white, borderRadius: 14, width: '100%', maxWidth: 420, boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
             <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '16px 22px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ color: C.white, fontSize: 15, fontWeight: 900 }}>Approve Quotation</div>
-              <button onClick={() => setShowApprovePopup(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', fontSize: 15 }}>✕</button>
+              <button onClick={() => setShowApprovePopup(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', fontSize: 15 }}><Ic n="x"/></button>
             </div>
             <div style={{ padding: 22 }}>
               <div style={{ fontSize: 12, color: C.gray, marginBottom: 14 }}>Enter the client's PO number if it's already arrived — you can also leave this blank and fill it in later once it does.</div>
@@ -2532,7 +2533,7 @@ export default function QuotationsPage() {
           <div style={{ background: C.white, borderRadius: 14, width: '100%', maxWidth: 400, boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
             <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '16px 22px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ color: C.white, fontSize: 15, fontWeight: 900 }}>Add New Person</div>
-              <button onClick={() => setShowAddSignatory(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', fontSize: 15 }}>✕</button>
+              <button onClick={() => setShowAddSignatory(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', fontSize: 15 }}><Ic n="x"/></button>
             </div>
             <div style={{ padding: 22 }}>
               <div style={{ marginBottom: 12 }}>
@@ -2559,7 +2560,7 @@ export default function QuotationsPage() {
             <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '16px 22px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div><div style={{ color: C.accent, fontSize: 10, fontWeight: 700, letterSpacing: 2 }}>LEAD TIME TABLE</div>
                 <div style={{ color: C.white, fontSize: 15, fontWeight: 900 }}>Labor Rates (₱ / hour)</div></div>
-              <button onClick={() => setLaborMgrOpen(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', fontSize: 15 }}>✕</button>
+              <button onClick={() => setLaborMgrOpen(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', fontSize: 15 }}><Ic n="x"/></button>
             </div>
             <div style={{ padding: 22, overflowY: 'auto' }}>
               <div style={{ fontSize: 10, color: C.gray, marginBottom: 12 }}>Changes apply to new Cost Builder lines. Quotations already built keep the rate they were saved with.</div>
@@ -2567,7 +2568,7 @@ export default function QuotationsPage() {
                 <div key={t.id} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr auto', gap: 6, marginBottom: 8 }}>
                   <input defaultValue={t.name} onBlur={e => { const v = e.target.value.trim().toUpperCase(); if (v && v !== t.name) saveLaborType(t, { name: v }); else e.target.value = t.name }} style={{ padding: '8px 10px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontFamily: 'inherit' }} />
                   <input type="number" min="0" step="any" defaultValue={t.rate_per_hour} onFocus={e => e.target.select()} onBlur={e => { const v = Number(e.target.value); if (e.target.value.trim() !== '' && v >= 0 && v !== Number(t.rate_per_hour)) saveLaborType(t, { rate_per_hour: v }); else e.target.value = String(t.rate_per_hour) }} style={{ padding: '8px 10px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontFamily: 'inherit' }} />
-                  <button onClick={() => deleteLaborType(t)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, cursor: 'pointer', fontSize: 11 }}>✕</button>
+                  <button onClick={() => deleteLaborType(t)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, cursor: 'pointer', fontSize: 11 }}><Ic n="x"/></button>
                 </div>
               ))}
               <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr auto', gap: 6, marginTop: 14, paddingTop: 14, borderTop: `1.5px solid ${C.lightGray}` }}>
@@ -2586,7 +2587,7 @@ export default function QuotationsPage() {
             <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '16px 22px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div><div style={{ color: C.accent, fontSize: 10, fontWeight: 700, letterSpacing: 2 }}>CONTACT PERSON</div>
                 <div style={{ color: C.white, fontSize: 15, fontWeight: 900 }}>{form.company_name}</div></div>
-              <button onClick={() => setEditAttn(null)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', fontSize: 15 }}>✕</button>
+              <button onClick={() => setEditAttn(null)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', fontSize: 15 }}><Ic n="x"/></button>
             </div>
             <div style={{ padding: 22 }}>
               {([['contact_name', 'Name', 'Mr./Ms. …'], ['position', 'Position', 'Position'], ['phone', 'Phone', 'Phone'], ['email', 'Email', 'Email']] as const).map(([k, label, ph]) => (
@@ -2611,7 +2612,7 @@ export default function QuotationsPage() {
           <div style={{ background: C.white, borderRadius: 14, width: '100%', maxWidth: 400, boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
             <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '16px 22px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ color: C.white, fontSize: 15, fontWeight: 900 }}>Add New Contact Person</div>
-              <button onClick={() => setShowAddContact(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', fontSize: 15 }}>✕</button>
+              <button onClick={() => setShowAddContact(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', fontSize: 15 }}><Ic n="x"/></button>
             </div>
             <div style={{ padding: 22 }}>
               <div style={{ fontSize: 11, color: C.gray, marginBottom: 12 }}>For <b style={{ color: C.dark }}>{form.company_name || '(no company set)'}</b> — saved here so it can be reused for any future quotation to this company.</div>
@@ -2638,14 +2639,14 @@ export default function QuotationsPage() {
             <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '18px 24px', borderRadius: '14px 14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div><div style={{ color: C.accent, fontSize: 10, fontWeight: 700, letterSpacing: 2 }}>GEMMN IRFE</div>
                 <div style={{ color: C.white, fontSize: 16, fontWeight: 900, letterSpacing: 1.5, textTransform: 'uppercase' }}>Import Quotation from Excel</div></div>
-              <button onClick={() => setShowImport(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}>✕</button>
+              <button onClick={() => setShowImport(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: C.white, width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}><Ic n="x"/></button>
             </div>
             <div style={{ padding: 24 }}>
               {!importParsed && (
                 <div>
                   <div style={{ fontSize: 12, color: C.gray, marginBottom: 14 }}>Pick the quotation's Excel file (the "Standard" sheet template). It'll be parsed and shown here for review — nothing is saved until you confirm.</div>
                   <label style={{ display: 'block', padding: '40px 20px', border: `2px dashed ${C.lightGray}`, borderRadius: 10, textAlign: 'center', cursor: 'pointer', color: C.blue, fontWeight: 700, fontSize: 13 }}>
-                    {importParsing ? 'Parsing…' : '📂 Choose Excel File'}
+                    {importParsing ? 'Parsing…' : <><Ic n="folder-open" sp/>{'Choose Excel File'}</>}
                     <input type="file" accept=".xlsx,.xls" style={{ display: 'none' }} disabled={importParsing}
                       onChange={e => { const f = e.target.files?.[0]; if (f) handleImportFile(f); e.target.value = '' }} />
                   </label>
@@ -2659,17 +2660,17 @@ export default function QuotationsPage() {
 
                   {importMatch ? (
                     <div style={{ background: `${C.purple}12`, border: `1px solid ${C.purple}44`, borderRadius: 8, padding: '10px 14px', marginBottom: 16, fontSize: 12, color: C.purple }}>
-                      🔗 Matches existing quotation <b>{importMatch.root_quotation_id || importMatch.id}</b> (currently V{importMatch.version_number || 1}, status {importMatch.status}). This will be saved as <b>V{(importMatch.version_number || 1) + 1}</b> on that chain — the current version will be marked Superseded.
+                      <Ic n="chain" sp/>Matches existing quotation <b>{importMatch.root_quotation_id || importMatch.id}</b> (currently V{importMatch.version_number || 1}, status {importMatch.status}). This will be saved as <b>V{(importMatch.version_number || 1) + 1}</b> on that chain — the current version will be marked Superseded.
                     </div>
                   ) : (
                     <div style={{ background: `${C.accent}12`, border: `1px solid ${C.accent}44`, borderRadius: 8, padding: '10px 14px', marginBottom: 16, fontSize: 12, color: C.darkGreen }}>
-                      ✨ No existing quotation matches "{importParsed.quotationNumber || importForm.id}" — this will be created as a brand-new quotation.
+                      <Ic n="sparkles" sp/>No existing quotation matches "{importParsed.quotationNumber || importForm.id}" — this will be created as a brand-new quotation.
                     </div>
                   )}
 
                   {(importMismatches.length > 0 || importTotalsMismatch) && (
                     <div style={{ background: `${C.amber}12`, border: `1px solid ${C.amber}44`, borderRadius: 8, padding: '10px 14px', marginBottom: 16, fontSize: 12, color: C.amber }}>
-                      ⚠ Computation doesn't fully match the sheet — review before saving:
+                      <Ic n="alert" sp/>Computation doesn't fully match the sheet — review before saving:
                       {importMismatches.length > 0 && <div>• {importMismatches.length} item row(s) where qty × price ≠ the sheet's own stated total.</div>}
                       {importTotalsMismatch && <div>• Sheet's item totals sum to {fmt(importSheetItemsTotal)}, system recomputes {fmt(importRecomputedTotal)}.</div>}
                     </div>
@@ -2759,9 +2760,9 @@ export default function QuotationsPage() {
                               onChange={e => setImportImageRoles(p => ({ ...p, [idx]: e.target.value as ImportImageRole }))}
                               style={{ width: '100%', marginTop: 4, padding: '4px 4px', border: `1.5px solid ${C.lightGray}`, borderRadius: 4, fontSize: 10, boxSizing: 'border-box' }}
                             >
-                              <option value="item_photo">📎 Item Photo</option>
-                              <option value="signature">✍️ Signature</option>
-                              <option value="logo">🚫 Logo (skip)</option>
+                              <option value="item_photo">Item Photo</option>
+                              <option value="signature">Signature</option>
+                              <option value="logo">Logo (skip)</option>
                             </select>
                           </div>
                         ))}
@@ -2772,7 +2773,7 @@ export default function QuotationsPage() {
 
                   {importError && <div style={{ background: `${C.red}12`, border: `1px solid ${C.red}44`, borderRadius: 6, padding: '10px 14px', fontSize: 12, color: C.red, marginBottom: 14 }}>{importError}</div>}
                   <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                    <button onClick={() => { setImportParsed(null); setImportForm(null); setImportMatch(null); setImportItems([]); setImportError('') }} style={{ padding: '9px 18px', fontSize: 11, fontWeight: 800, letterSpacing: 1, border: `2px solid ${C.gray}`, background: 'transparent', color: C.gray, borderRadius: 6, cursor: 'pointer', textTransform: 'uppercase' }}>← Pick Different File</button>
+                    <button onClick={() => { setImportParsed(null); setImportForm(null); setImportMatch(null); setImportItems([]); setImportError('') }} style={{ padding: '9px 18px', fontSize: 11, fontWeight: 800, letterSpacing: 1, border: `2px solid ${C.gray}`, background: 'transparent', color: C.gray, borderRadius: 6, cursor: 'pointer', textTransform: 'uppercase' }}><Ic n="arrow-left" sp/>Pick Different File</button>
                     <button onClick={() => setShowImport(false)} style={{ padding: '9px 18px', fontSize: 11, fontWeight: 800, letterSpacing: 1, border: `2px solid ${C.accent}`, background: 'transparent', color: C.accent, borderRadius: 6, cursor: 'pointer', textTransform: 'uppercase' }}>Cancel</button>
                     <button onClick={confirmImport} disabled={importSaving} style={{ padding: '9px 22px', fontSize: 11, fontWeight: 800, letterSpacing: 1, background: `linear-gradient(135deg,${C.accent},${C.midGreen})`, border: 'none', color: C.white, borderRadius: 6, cursor: 'pointer', textTransform: 'uppercase', boxShadow: `0 3px 10px ${C.accent}44`, opacity: importSaving ? 0.6 : 1 }}>{importSaving ? 'Saving…' : importMatch ? `Save as V${(importMatch.version_number || 1) + 1}` : 'Save as New Quotation'}</button>
                   </div>

@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback, useRef } from 'react'
+import Ic from '@/components/Icon'
 import { isInvoiceOverdue } from '@/lib/paymentTerms'
 import { QUOTATION_SELECT, INVOICE_COLS, INVOICE_SELECT } from '@/lib/listColumns'
 import { SkeletonPanel } from '@/components/Skeleton'
@@ -166,13 +167,13 @@ function GroupedBar({ data, height = 160, colors = [C.accent, C.red], labels = [
       </div>
       {data.length > windowSize && (
         <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: 9, color: C.gray, fontWeight: 700 }}>◀ Older</span>
+          <span style={{ fontSize: 9, color: C.gray, fontWeight: 700 }}><Ic n="chevron-left" sp/>Older</span>
           <input
             type="range" min={0} max={maxStart} value={start}
             onChange={e => setStart(Number(e.target.value))}
             style={{ flex: 1, accentColor: C.accent, cursor: 'pointer' }}
           />
-          <span style={{ fontSize: 9, color: C.gray, fontWeight: 700 }}>Newer ▶</span>
+          <span style={{ fontSize: 9, color: C.gray, fontWeight: 700 }}>Newer <Ic n="chevron-right"/></span>
         </div>
       )}
       <ChartTooltip tip={tip} />
@@ -310,7 +311,7 @@ function KpiCard({label,value,sub,color=C.accent,icon,delta,higherIsBetter=true}
         <div style={{fontSize:10,color:C.gray}}>{sub}</div>
         {hasDelta && (
           <span style={{fontSize:9,fontWeight:800,color:deltaColor,display:'flex',alignItems:'center',gap:1}}>
-            {isUp?'▲':isDown?'▼':'–'} {Math.abs(delta).toFixed(0)}%
+            {isUp?<Ic n="chevron-up"/>:isDown?<Ic n="chevron-down"/>:'–'} {Math.abs(delta).toFixed(0)}%
           </span>
         )}
       </div>
@@ -777,13 +778,13 @@ export default function ReportsPage(){
   }
 
   const REPORT_TYPES=[
-    {id:'financial',label:'Financial Summary',icon:'💰'},
-    {id:'treasury',label:'Treasury Report',icon:'🏦'},
-    {id:'forecast',label:'Sales Forecast',icon:'🎯'},
-    {id:'payroll',label:'Payroll Report',icon:'👥'},
-    {id:'quotations',label:'Quotation Pipeline',icon:'📋'},
-    {id:'projects',label:'Project Status',icon:'📁'},
-    {id:'inventory',label:'Inventory Report',icon:'📦'},
+    {id:'financial',label:'Financial Summary',icon:<Ic n="coins"/>},
+    {id:'treasury',label:'Treasury Report',icon:<Ic n="bank"/>},
+    {id:'forecast',label:'Sales Forecast',icon:<Ic n="target"/>},
+    {id:'payroll',label:'Payroll Report',icon:<Ic n="users"/>},
+    {id:'quotations',label:'Quotation Pipeline',icon:<Ic n="clipboard"/>},
+    {id:'projects',label:'Project Status',icon:<Ic n="folder"/>},
+    {id:'inventory',label:'Inventory Report',icon:<Ic n="package"/>},
   ]
 
   return(
@@ -821,10 +822,10 @@ export default function ReportsPage(){
           </div>
           {/* Print buttons */}
           <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-            <button onClick={printFinancial} style={{padding:'8px 16px',border:`1.5px solid ${C.accent}`,background:'transparent',color:C.accent,borderRadius:6,fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit',letterSpacing:1}}>🖨 Financial PDF</button>
-            <button onClick={printPayrollReport} style={{padding:'8px 16px',border:`1.5px solid ${C.blue}`,background:'transparent',color:C.blue,borderRadius:6,fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit',letterSpacing:1}}>🖨 Payroll PDF</button>
-            <button onClick={printInventoryReport} style={{padding:'8px 16px',border:`1.5px solid ${C.amber}`,background:'transparent',color:C.amber,borderRadius:6,fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit',letterSpacing:1}}>🖨 Inventory PDF</button>
-            <button onClick={exportAllData} style={{padding:'8px 16px',border:`1.5px solid ${C.purple}`,background:'transparent',color:C.purple,borderRadius:6,fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit',letterSpacing:1}}>📦 Export All (CSV)</button>
+            <button onClick={printFinancial} style={{padding:'8px 16px',border:`1.5px solid ${C.accent}`,background:'transparent',color:C.accent,borderRadius:6,fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit',letterSpacing:1}}><Ic n="print" sp/>Financial PDF</button>
+            <button onClick={printPayrollReport} style={{padding:'8px 16px',border:`1.5px solid ${C.blue}`,background:'transparent',color:C.blue,borderRadius:6,fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit',letterSpacing:1}}><Ic n="print" sp/>Payroll PDF</button>
+            <button onClick={printInventoryReport} style={{padding:'8px 16px',border:`1.5px solid ${C.amber}`,background:'transparent',color:C.amber,borderRadius:6,fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit',letterSpacing:1}}><Ic n="print" sp/>Inventory PDF</button>
+            <button onClick={exportAllData} style={{padding:'8px 16px',border:`1.5px solid ${C.purple}`,background:'transparent',color:C.purple,borderRadius:6,fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit',letterSpacing:1}}><Ic n="package" sp/>Export All (CSV)</button>
           </div>
         </div>
       </div>
@@ -848,10 +849,10 @@ export default function ReportsPage(){
             <div>
               {/* KPI Row */}
               <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:14,marginBottom:20}}>
-                <KpiCard label="Total Revenue" value={fmt(totalRevenue)} sub={`${paidInv.length} paid invoices`} color={C.accent} icon="💰" delta={revenueDelta} higherIsBetter/>
-                <KpiCard label="Pending Collection" value={fmt(totalPending)} sub={`${pendingInv.length} invoices`} color={C.amber} icon="⏳" delta={pendingDelta} higherIsBetter={false}/>
-                <KpiCard label="Total Expenses" value={fmt(totalExpenses)} sub={`${nonCancelledExpenses.length} transactions`} color={C.red} icon="📉" delta={expensesDelta} higherIsBetter={false}/>
-                <KpiCard label="Net Income" value={fmt(netIncome)} sub="Revenue minus expenses" color={netIncome>=0?C.accent:C.red} icon="📊" delta={netIncomeDelta} higherIsBetter/>
+                <KpiCard label="Total Revenue" value={fmt(totalRevenue)} sub={`${paidInv.length} paid invoices`} color={C.accent} icon={<Ic n="coins"/>} delta={revenueDelta} higherIsBetter/>
+                <KpiCard label="Pending Collection" value={fmt(totalPending)} sub={`${pendingInv.length} invoices`} color={C.amber} icon={<Ic n="hourglass"/>} delta={pendingDelta} higherIsBetter={false}/>
+                <KpiCard label="Total Expenses" value={fmt(totalExpenses)} sub={`${nonCancelledExpenses.length} transactions`} color={C.red} icon={<Ic n="trend-down"/>} delta={expensesDelta} higherIsBetter={false}/>
+                <KpiCard label="Net Income" value={fmt(netIncome)} sub="Revenue minus expenses" color={netIncome>=0?C.accent:C.red} icon={<Ic n="chart"/>} delta={netIncomeDelta} higherIsBetter/>
               </div>
 
               <div style={{display:'grid',gridTemplateColumns:'2fr 1fr',gap:18,marginBottom:18}}>
@@ -913,10 +914,10 @@ export default function ReportsPage(){
           {activeReport==='treasury'&&(
             <div>
               <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:14,marginBottom:20}}>
-                <KpiCard label="Deposits (in range)" value={fmt(bankDepositsRange)} sub={`${bankTxnsRange.filter(t=>t.direction==='Deposit').length} transactions`} color={C.accent} icon="⬇️"/>
-                <KpiCard label="Withdrawals (in range)" value={fmt(bankWithdrawalsRange)} sub={`${bankTxnsRange.filter(t=>t.direction==='Withdrawal').length} transactions`} color={C.red} icon="⬆️"/>
-                <KpiCard label="Net Cash Flow (in range)" value={fmt(netCashFlowRange)} sub="Deposits minus withdrawals" color={netCashFlowRange>=0?C.accent:C.red} icon="📊"/>
-                <KpiCard label="Cash Advances Outstanding" value={fmt(caOutstandingTotal)} sub={`${caOutstandingList.length} employees, live figure`} color={C.amber} icon="🧾"/>
+                <KpiCard label="Deposits (in range)" value={fmt(bankDepositsRange)} sub={`${bankTxnsRange.filter(t=>t.direction==='Deposit').length} transactions`} color={C.accent} icon={<Ic n="download"/>}/>
+                <KpiCard label="Withdrawals (in range)" value={fmt(bankWithdrawalsRange)} sub={`${bankTxnsRange.filter(t=>t.direction==='Withdrawal').length} transactions`} color={C.red} icon={<Ic n="upload"/>}/>
+                <KpiCard label="Net Cash Flow (in range)" value={fmt(netCashFlowRange)} sub="Deposits minus withdrawals" color={netCashFlowRange>=0?C.accent:C.red} icon={<Ic n="chart"/>}/>
+                <KpiCard label="Cash Advances Outstanding" value={fmt(caOutstandingTotal)} sub={`${caOutstandingList.length} employees, live figure`} color={C.amber} icon={<Ic n="receipt"/>}/>
               </div>
 
               <div style={{marginBottom:18}}>
@@ -999,7 +1000,7 @@ export default function ReportsPage(){
                       style={{padding:'9px 12px',border:`1.5px solid ${C.lightGray}`,borderRadius:6,fontSize:14,fontWeight:700,width:200}}/>
                   </div>
                   <button onClick={()=>saveTarget(effectiveTarget)} style={{padding:'9px 18px',background:`linear-gradient(135deg,${C.accent},${C.midGreen})`,border:'none',borderRadius:6,color:C.white,fontSize:11,fontWeight:800,cursor:'pointer',letterSpacing:1}}>Save Target</button>
-                  {savedTarget && <span style={{fontSize:10,color:C.accent,fontWeight:700}}>✓ Saved for this month</span>}
+                  {savedTarget && <span style={{fontSize:10,color:C.accent,fontWeight:700}}><Ic n="check" sp/>Saved for this month</span>}
                 </div>
                 <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:14}}>
                   <div style={{background:'#f9fbf9',borderRadius:8,padding:'14px 16px'}}>
@@ -1050,7 +1051,7 @@ export default function ReportsPage(){
                 <div style={{background:projectedThisMonth>=totalObligations?`${C.accent}12`:`${C.red}12`,border:`2px solid ${projectedThisMonth>=totalObligations?C.accent:C.red}44`,borderRadius:10,padding:20,textAlign:'center'}}>
                   <div style={{fontSize:11,color:C.gray,marginBottom:6}}>This month's projected revenue ({fmt(projectedThisMonth)}) vs. {nextMonthLabel}'s estimated obligations ({fmt(totalObligations)})</div>
                   <div style={{fontSize:28,fontWeight:900,color:projectedThisMonth>=totalObligations?C.darkGreen:C.red}}>
-                    {projectedThisMonth>=totalObligations?'✓ Surplus of ':'⚠ Shortfall of '}{fmt(Math.abs(projectedThisMonth-totalObligations))}
+                    {projectedThisMonth>=totalObligations?<><Ic n="check" sp/>{'Surplus of '}</>:<><Ic n="alert" sp/>{'Shortfall of '}</>}{fmt(Math.abs(projectedThisMonth-totalObligations))}
                   </div>
                 </div>
               </SectionCard>
@@ -1073,10 +1074,10 @@ export default function ReportsPage(){
                 </select>
               </div>
               <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:14,marginBottom:20}}>
-                <KpiCard label="Employees" value={new Set(filteredPayroll.map((p:any)=>p.employee_id)).size} sub={`${filteredPayroll.length} payroll record${filteredPayroll.length===1?'':'s'}`} color={C.accent} icon="👤"/>
-                <KpiCard label="Gross Payroll" value={fmt(filteredPayroll.reduce((s,r)=>s+calcGross(r.employees,r)+Number(r.allowance||0),0))} sub="before deductions" color={C.midGreen} icon="💵"/>
-                <KpiCard label="Total Deductions" value={fmt(filteredPayroll.reduce((s,r)=>s+totalDeductions(r.employees,r),0))} sub="all statutory + loan/other deductions" color={C.red} icon="📉"/>
-                <KpiCard label="Net Payroll" value={fmt(filteredNetPayroll)} sub="take-home total" color={C.blue} icon="💰"/>
+                <KpiCard label="Employees" value={new Set(filteredPayroll.map((p:any)=>p.employee_id)).size} sub={`${filteredPayroll.length} payroll record${filteredPayroll.length===1?'':'s'}`} color={C.accent} icon={<Ic n="user"/>}/>
+                <KpiCard label="Gross Payroll" value={fmt(filteredPayroll.reduce((s,r)=>s+calcGross(r.employees,r)+Number(r.allowance||0),0))} sub="before deductions" color={C.midGreen} icon={<Ic n="cash"/>}/>
+                <KpiCard label="Total Deductions" value={fmt(filteredPayroll.reduce((s,r)=>s+totalDeductions(r.employees,r),0))} sub="all statutory + loan/other deductions" color={C.red} icon={<Ic n="trend-down"/>}/>
+                <KpiCard label="Net Payroll" value={fmt(filteredNetPayroll)} sub="take-home total" color={C.blue} icon={<Ic n="coins"/>}/>
               </div>
 
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:18,marginBottom:18}}>
@@ -1138,7 +1139,7 @@ export default function ReportsPage(){
                 {['Draft','Sent','Approved','Invoiced'].map((s,i)=>{
                   const qs=quotations.filter(q=>q.status===s)
                   const val=qs.reduce((a,q)=>a+quotationGrandTotal(q),0)
-                  return<KpiCard key={s} label={s} value={qs.length} sub={fmt(val)} color={[C.gray,C.blue,C.accent,C.purple][i]} icon={['📝','📤','✅','🧾'][i]}/>
+                  return<KpiCard key={s} label={s} value={qs.length} sub={fmt(val)} color={[C.gray,C.blue,C.accent,C.purple][i]} icon={[<Ic n="note"/>,<Ic n="upload"/>,<Ic n="circle-check"/>,<Ic n="receipt"/>][i]}/>
                 })}
               </div>
 
@@ -1196,9 +1197,9 @@ export default function ReportsPage(){
                 </table>
                 {quotationsPageCount>1 && (
                   <div style={{display:'flex',justifyContent:'center',alignItems:'center',gap:10,marginTop:16}}>
-                    <button onClick={()=>setQuotationsPage(p=>Math.max(1,p-1))} disabled={quotationsCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:quotationsCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:quotationsCurrentPage===1?'default':'pointer'}}>← Prev</button>
+                    <button onClick={()=>setQuotationsPage(p=>Math.max(1,p-1))} disabled={quotationsCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:quotationsCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:quotationsCurrentPage===1?'default':'pointer'}}><Ic n="arrow-left" sp/>Prev</button>
                     <span style={{fontSize:11,fontWeight:700,color:C.gray}}>Page {quotationsCurrentPage} of {quotationsPageCount}</span>
-                    <button onClick={()=>setQuotationsPage(p=>Math.min(quotationsPageCount,p+1))} disabled={quotationsCurrentPage===quotationsPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:quotationsCurrentPage===quotationsPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:quotationsCurrentPage===quotationsPageCount?'default':'pointer'}}>Next →</button>
+                    <button onClick={()=>setQuotationsPage(p=>Math.min(quotationsPageCount,p+1))} disabled={quotationsCurrentPage===quotationsPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:quotationsCurrentPage===quotationsPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:quotationsCurrentPage===quotationsPageCount?'default':'pointer'}}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
                   </div>
                 )}
                 </>}
@@ -1213,7 +1214,7 @@ export default function ReportsPage(){
                 {['Active','On Hold','Completed','Cancelled'].map((s,i)=>{
                   const ps=projects.filter(p=>p.status===s)
                   const val=ps.reduce((a,p)=>a+Number(p.value||0),0)
-                  return<KpiCard key={s} label={s} value={ps.length} sub={`${fmt(val)} total value`} color={[C.accent,C.amber,C.blue,C.red][i]} icon={['🚧','⏸','✅','❌'][i]}/>
+                  return<KpiCard key={s} label={s} value={ps.length} sub={`${fmt(val)} total value`} color={[C.accent,C.amber,C.blue,C.red][i]} icon={[<Ic n="construction"/>,<Ic n="pause"/>,<Ic n="circle-check"/>,<Ic n="circle-x"/>][i]}/>
                 })}
               </div>
 
@@ -1262,9 +1263,9 @@ export default function ReportsPage(){
                 </table>
                 {projectsPageCount>1 && (
                   <div style={{display:'flex',justifyContent:'center',alignItems:'center',gap:10,marginTop:16}}>
-                    <button onClick={()=>setProjectsPage(p=>Math.max(1,p-1))} disabled={projectsCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:projectsCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:projectsCurrentPage===1?'default':'pointer'}}>← Prev</button>
+                    <button onClick={()=>setProjectsPage(p=>Math.max(1,p-1))} disabled={projectsCurrentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:projectsCurrentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:projectsCurrentPage===1?'default':'pointer'}}><Ic n="arrow-left" sp/>Prev</button>
                     <span style={{fontSize:11,fontWeight:700,color:C.gray}}>Page {projectsCurrentPage} of {projectsPageCount}</span>
-                    <button onClick={()=>setProjectsPage(p=>Math.min(projectsPageCount,p+1))} disabled={projectsCurrentPage===projectsPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:projectsCurrentPage===projectsPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:projectsCurrentPage===projectsPageCount?'default':'pointer'}}>Next →</button>
+                    <button onClick={()=>setProjectsPage(p=>Math.min(projectsPageCount,p+1))} disabled={projectsCurrentPage===projectsPageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:projectsCurrentPage===projectsPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:projectsCurrentPage===projectsPageCount?'default':'pointer'}}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
                   </div>
                 )}
                 </>}
@@ -1276,10 +1277,10 @@ export default function ReportsPage(){
           {activeReport==='inventory'&&(
             <div>
               <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:14,marginBottom:20}}>
-                <KpiCard label="Total Items" value={inventory.length} sub="material types" color={C.accent} icon="📦"/>
-                <KpiCard label="Total Value" value={fmt(inventory.reduce((s,i)=>s+i.quantity*i.unit_cost,0))} sub="estimated stock" color={C.blue} icon="💰"/>
-                <KpiCard label="Critical Stock" value={inventory.filter(i=>i.quantity<i.min_stock*0.6).length} sub="< 60% minimum" color={C.red} icon="⚠"/>
-                <KpiCard label="Equipment Total" value={equipment.length} sub={`${equipment.filter(e=>e.status==='Available').length} available`} color={C.midGreen} icon="⚙"/>
+                <KpiCard label="Total Items" value={inventory.length} sub="material types" color={C.accent} icon={<Ic n="package"/>}/>
+                <KpiCard label="Total Value" value={fmt(inventory.reduce((s,i)=>s+i.quantity*i.unit_cost,0))} sub="estimated stock" color={C.blue} icon={<Ic n="coins"/>}/>
+                <KpiCard label="Critical Stock" value={inventory.filter(i=>i.quantity<i.min_stock*0.6).length} sub="< 60% minimum" color={C.red} icon={<Ic n="alert"/>}/>
+                <KpiCard label="Equipment Total" value={equipment.length} sub={`${equipment.filter(e=>e.status==='Available').length} available`} color={C.midGreen} icon={<Ic n="cog"/>}/>
               </div>
 
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:18,marginBottom:18}}>

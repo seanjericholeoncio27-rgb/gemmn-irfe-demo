@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback, useRef } from 'react'
+import Ic from '@/components/Icon'
 import { INVOICE_SELECT } from '@/lib/listColumns'
 import { SkeletonPanel } from '@/components/Skeleton'
 import { createClient } from '@/lib/supabase'
@@ -794,7 +795,7 @@ export default function ExpensesPage() {
       </div>
 
       <div style={{ background: C.white, borderRadius: 12, padding: '20px 24px', boxShadow: '0 2px 16px rgba(0,0,0,0.07)' }}>
-        <SectionHeader title="Overhead Expenses" action={canEdit ? '+ Add Expense' : ''} onAction={openNew} secondaryAction="📋 Templates" onSecondaryAction={() => setShowTemplatesModal(true)} />
+        <SectionHeader title="Overhead Expenses" action={canEdit ? '+ Add Expense' : ''} onAction={openNew} secondaryAction="Templates" onSecondaryAction={() => setShowTemplatesModal(true)} />
 
         {loading ? (
           <SkeletonPanel rows={8} cols={5} label="Loading expenses"/>
@@ -831,9 +832,9 @@ export default function ExpensesPage() {
           </table>
           {expensesPageCount > 1 && (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10, marginTop: 18 }}>
-              <button onClick={() => setExpensesPage(p => Math.max(1, p - 1))} disabled={expensesCurrentPage === 1} style={{ padding: '7px 14px', borderRadius: 8, border: `1.5px solid ${C.lightGray}`, background: C.white, color: expensesCurrentPage === 1 ? C.lightGray : C.dark, fontSize: 11, fontWeight: 700, cursor: expensesCurrentPage === 1 ? 'default' : 'pointer' }}>← Prev</button>
+              <button onClick={() => setExpensesPage(p => Math.max(1, p - 1))} disabled={expensesCurrentPage === 1} style={{ padding: '7px 14px', borderRadius: 8, border: `1.5px solid ${C.lightGray}`, background: C.white, color: expensesCurrentPage === 1 ? C.lightGray : C.dark, fontSize: 11, fontWeight: 700, cursor: expensesCurrentPage === 1 ? 'default' : 'pointer' }}><Ic n="arrow-left" sp/>Prev</button>
               <span style={{ fontSize: 11, fontWeight: 700, color: C.gray }}>Page {expensesCurrentPage} of {expensesPageCount}</span>
-              <button onClick={() => setExpensesPage(p => Math.min(expensesPageCount, p + 1))} disabled={expensesCurrentPage === expensesPageCount} style={{ padding: '7px 14px', borderRadius: 8, border: `1.5px solid ${C.lightGray}`, background: C.white, color: expensesCurrentPage === expensesPageCount ? C.lightGray : C.dark, fontSize: 11, fontWeight: 700, cursor: expensesCurrentPage === expensesPageCount ? 'default' : 'pointer' }}>Next →</button>
+              <button onClick={() => setExpensesPage(p => Math.min(expensesPageCount, p + 1))} disabled={expensesCurrentPage === expensesPageCount} style={{ padding: '7px 14px', borderRadius: 8, border: `1.5px solid ${C.lightGray}`, background: C.white, color: expensesCurrentPage === expensesPageCount ? C.lightGray : C.dark, fontSize: 11, fontWeight: 700, cursor: expensesCurrentPage === expensesPageCount ? 'default' : 'pointer' }}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
             </div>
           )}
           </>
@@ -871,9 +872,9 @@ export default function ExpensesPage() {
           </table>
           {invoicesPageCount > 1 && (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10, marginTop: 18 }}>
-              <button onClick={() => setInvoicesPage(p => Math.max(1, p - 1))} disabled={invoicesCurrentPage === 1} style={{ padding: '7px 14px', borderRadius: 8, border: `1.5px solid ${C.lightGray}`, background: C.white, color: invoicesCurrentPage === 1 ? C.lightGray : C.dark, fontSize: 11, fontWeight: 700, cursor: invoicesCurrentPage === 1 ? 'default' : 'pointer' }}>← Prev</button>
+              <button onClick={() => setInvoicesPage(p => Math.max(1, p - 1))} disabled={invoicesCurrentPage === 1} style={{ padding: '7px 14px', borderRadius: 8, border: `1.5px solid ${C.lightGray}`, background: C.white, color: invoicesCurrentPage === 1 ? C.lightGray : C.dark, fontSize: 11, fontWeight: 700, cursor: invoicesCurrentPage === 1 ? 'default' : 'pointer' }}><Ic n="arrow-left" sp/>Prev</button>
               <span style={{ fontSize: 11, fontWeight: 700, color: C.gray }}>Page {invoicesCurrentPage} of {invoicesPageCount}</span>
-              <button onClick={() => setInvoicesPage(p => Math.min(invoicesPageCount, p + 1))} disabled={invoicesCurrentPage === invoicesPageCount} style={{ padding: '7px 14px', borderRadius: 8, border: `1.5px solid ${C.lightGray}`, background: C.white, color: invoicesCurrentPage === invoicesPageCount ? C.lightGray : C.dark, fontSize: 11, fontWeight: 700, cursor: invoicesCurrentPage === invoicesPageCount ? 'default' : 'pointer' }}>Next →</button>
+              <button onClick={() => setInvoicesPage(p => Math.min(invoicesPageCount, p + 1))} disabled={invoicesCurrentPage === invoicesPageCount} style={{ padding: '7px 14px', borderRadius: 8, border: `1.5px solid ${C.lightGray}`, background: C.white, color: invoicesCurrentPage === invoicesPageCount ? C.lightGray : C.dark, fontSize: 11, fontWeight: 700, cursor: invoicesCurrentPage === invoicesPageCount ? 'default' : 'pointer' }}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
             </div>
           )}
           </>}
@@ -968,7 +969,7 @@ export default function ExpensesPage() {
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <button onClick={() => useTemplate(t)} style={{ padding: '6px 14px', fontSize: 10, fontWeight: 700, background: `${C.accent}18`, border: `1px solid ${C.accent}44`, color: C.accent, borderRadius: 5, cursor: 'pointer' }}>Use</button>
-                      {canEdit && <button onClick={() => deleteTemplate(t.id)} style={{ padding: '6px 10px', fontSize: 10, fontWeight: 700, background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 5, cursor: 'pointer' }}>✕</button>}
+                      {canEdit && <button onClick={() => deleteTemplate(t.id)} style={{ padding: '6px 10px', fontSize: 10, fontWeight: 700, background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 5, cursor: 'pointer' }}><Ic n="x"/></button>}
                     </div>
                   </div>
                 ))}
@@ -1038,12 +1039,12 @@ function BankLedgerTab(props: any) {
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <select value={currentStatementId} onChange={e=>setCurrentStatementId(e.target.value)} style={{ padding: '8px 12px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontFamily:'inherit' }}>
             {statements.length===0 && <option value="">No periods yet</option>}
-            {statements.map((s:any)=><option key={s.id} value={s.id}>{s.period_label} {s.status==='Closed'?'✓ Closed':'(Open)'}</option>)}
+            {statements.map((s:any)=><option key={s.id} value={s.id}>{s.period_label} {s.status==='Closed'?'Closed':'(Open)'}</option>)}
           </select>
           {canEdit && <GreenBtn onClick={()=>setShowNewStatementModal(true)}>+ New Period</GreenBtn>}
-          {canEdit && currentStatement && <button onClick={openEditStatement} style={{padding:'9px 14px',fontSize:11,fontWeight:700,background:'transparent',border:`1px solid ${C.lightGray}`,color:C.gray,borderRadius:6,cursor:'pointer'}}>✎ Edit</button>}
-          {canEdit && currentStatement?.status==='Closed' && <button onClick={reopenStatement} style={{padding:'9px 14px',fontSize:11,fontWeight:700,background:'transparent',border:`1px solid ${C.amber}66`,color:C.amber,borderRadius:6,cursor:'pointer'}}>↺ Reopen</button>}
-          {canEdit && currentStatement && <button onClick={deleteStatement} disabled={saving} style={{padding:'9px 14px',fontSize:11,fontWeight:700,background:'transparent',border:`1px solid ${C.red}66`,color:C.red,borderRadius:6,cursor:'pointer'}}>🗑 Delete</button>}
+          {canEdit && currentStatement && <button onClick={openEditStatement} style={{padding:'9px 14px',fontSize:11,fontWeight:700,background:'transparent',border:`1px solid ${C.lightGray}`,color:C.gray,borderRadius:6,cursor:'pointer'}}><Ic n="edit" sp/>Edit</button>}
+          {canEdit && currentStatement?.status==='Closed' && <button onClick={reopenStatement} style={{padding:'9px 14px',fontSize:11,fontWeight:700,background:'transparent',border:`1px solid ${C.amber}66`,color:C.amber,borderRadius:6,cursor:'pointer'}}><Ic n="undo" sp/>Reopen</button>}
+          {canEdit && currentStatement && <button onClick={deleteStatement} disabled={saving} style={{padding:'9px 14px',fontSize:11,fontWeight:700,background:'transparent',border:`1px solid ${C.red}66`,color:C.red,borderRadius:6,cursor:'pointer'}}><Ic n="trash" sp/>Delete</button>}
         </div>
       </div>
 
@@ -1079,7 +1080,7 @@ function BankLedgerTab(props: any) {
                     <td style={{padding:'8px 12px',color:C.gray}}>{t.bank_channel||'—'}</td>
                     <td style={{padding:'8px 12px',color:C.gray}}>{t.check_number||'—'}</td>
                     <td style={{padding:'8px 12px',fontWeight:800,color:C.accent}}>{fmt(t.amount)}</td>
-                    <td style={{padding:'8px 12px'}}>{canEdit && currentStatement.status==='Open' && <button onClick={()=>deleteTransaction(t)} style={{background:'none',border:'none',color:C.red,cursor:'pointer',fontSize:11}}>✕</button>}</td>
+                    <td style={{padding:'8px 12px'}}>{canEdit && currentStatement.status==='Open' && <button onClick={()=>deleteTransaction(t)} style={{background:'none',border:'none',color:C.red,cursor:'pointer',fontSize:11}}><Ic n="x"/></button>}</td>
                   </tr>
                 ))}</tbody>
               </table>
@@ -1101,7 +1102,7 @@ function BankLedgerTab(props: any) {
                     <td style={{padding:'8px 12px',color:C.gray}}>{t.bank_channel||'—'}</td>
                     <td style={{padding:'8px 12px',color:C.gray}}>{t.check_number||'—'}</td>
                     <td style={{padding:'8px 12px',fontWeight:800,color:C.red}}>{fmt(t.amount)}</td>
-                    <td style={{padding:'8px 12px'}}>{canEdit && currentStatement.status==='Open' && <button onClick={()=>deleteTransaction(t)} style={{background:'none',border:'none',color:C.red,cursor:'pointer',fontSize:11}}>✕</button>}</td>
+                    <td style={{padding:'8px 12px'}}>{canEdit && currentStatement.status==='Open' && <button onClick={()=>deleteTransaction(t)} style={{background:'none',border:'none',color:C.red,cursor:'pointer',fontSize:11}}><Ic n="x"/></button>}</td>
                   </tr>
                 ))}</tbody>
               </table>
@@ -1132,7 +1133,7 @@ function BankLedgerTab(props: any) {
           <div style={{ background: C.white, borderRadius: 12, padding: '20px 24px', boxShadow: '0 2px 16px rgba(0,0,0,0.07)' }}>
             <SectionHeader title="Passbook Match" />
             {currentStatement.status === 'Closed' ? (
-              <div style={{fontSize:12,color:C.accent,fontWeight:700}}>✓ Closed — Passbook Ending Balance: {fmt(currentStatement.passbook_ending_balance)}</div>
+              <div style={{fontSize:12,color:C.accent,fontWeight:700}}><Ic n="check" sp/>Closed — Passbook Ending Balance: {fmt(currentStatement.passbook_ending_balance)}</div>
             ) : (
               <>
                 <div style={{fontSize:11,color:C.gray,marginBottom:10}}>Bank Balance must always match the ending balance on the physical passbook. Enter it here to close this period.</div>
@@ -1141,10 +1142,10 @@ function BankLedgerTab(props: any) {
                   {canEdit && <GreenBtn onClick={closeStatement} disabled={saving} style={{marginBottom:14}}>Close Period</GreenBtn>}
                 </div>
                 {passbookVariance !== null && Math.abs(passbookVariance) > 0.01 && (
-                  <div style={{fontSize:12,color:C.red,fontWeight:700}}>⚠ Variance of {fmt(passbookVariance)} vs. computed Bank Balance ({fmt(bankBalance)}).</div>
+                  <div style={{fontSize:12,color:C.red,fontWeight:700}}><Ic n="alert" sp/>Variance of {fmt(passbookVariance)} vs. computed Bank Balance ({fmt(bankBalance)}).</div>
                 )}
                 {passbookVariance !== null && Math.abs(passbookVariance) <= 0.01 && (
-                  <div style={{fontSize:12,color:C.accent,fontWeight:700}}>✓ Matches computed Bank Balance.</div>
+                  <div style={{fontSize:12,color:C.accent,fontWeight:700}}><Ic n="check" sp/>Matches computed Bank Balance.</div>
                 )}
               </>
             )}
@@ -1264,7 +1265,7 @@ function PettyCashFundTab(props: any) {
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <select value={currentPcfPeriodId} onChange={e=>setCurrentPcfPeriodId(e.target.value)} style={{ padding: '8px 12px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontFamily:'inherit' }}>
             {pcfPeriods.length===0 && <option value="">No periods yet</option>}
-            {pcfPeriods.map((p:any)=><option key={p.id} value={p.id}>{p.period_label} {p.status==='Closed'?'✓ Closed':'(Open)'}</option>)}
+            {pcfPeriods.map((p:any)=><option key={p.id} value={p.id}>{p.period_label} {p.status==='Closed'?'Closed':'(Open)'}</option>)}
           </select>
           {canEdit && <GreenBtn onClick={()=>setShowNewPcfPeriodModal(true)}>+ New Period</GreenBtn>}
         </div>
@@ -1301,7 +1302,7 @@ function PettyCashFundTab(props: any) {
                     <td style={{padding:'8px 12px',fontWeight:600}}>{v.payee}</td>
                     <td style={{padding:'8px 12px',color:C.gray,fontSize:11}}>{(v.petty_cash_voucher_lines||[]).map((l:any)=>l.category).join(', ')}</td>
                     <td style={{padding:'8px 12px',fontWeight:800,color:C.red}}>{fmt(voucherTotal(v))}</td>
-                    <td style={{padding:'8px 12px'}}>{canEdit && currentPcfPeriod.status==='Open' && <button onClick={()=>deleteVoucher(v)} style={{background:'none',border:'none',color:C.red,cursor:'pointer',fontSize:11}}>✕</button>}</td>
+                    <td style={{padding:'8px 12px'}}>{canEdit && currentPcfPeriod.status==='Open' && <button onClick={()=>deleteVoucher(v)} style={{background:'none',border:'none',color:C.red,cursor:'pointer',fontSize:11}}><Ic n="x"/></button>}</td>
                   </tr>
                 ))}</tbody>
               </table>
@@ -1311,7 +1312,7 @@ function PettyCashFundTab(props: any) {
           <div style={{ background: C.white, borderRadius: 12, padding: '20px 24px', boxShadow: '0 2px 16px rgba(0,0,0,0.07)' }}>
             <SectionHeader title="Close Period & Replenish" />
             {currentPcfPeriod.status === 'Closed' ? (
-              <div style={{fontSize:12,color:C.accent,fontWeight:700}}>✓ Closed — replenished via Bank Ledger transaction {currentPcfPeriod.replenishment_bank_transaction_id}.</div>
+              <div style={{fontSize:12,color:C.accent,fontWeight:700}}><Ic n="check" sp/>Closed — replenished via Bank Ledger transaction {currentPcfPeriod.replenishment_bank_transaction_id}.</div>
             ) : (
               <>
                 <div style={{fontSize:11,color:C.gray,marginBottom:14}}>Closing tops the float back up to target — replenishment = amount actually spent ({fmt(currentPeriodSpent)}), not a flat {fmt(pcfFund.target_float)}. This creates one "PCF Replenishment" withdrawal in whatever Bank Ledger period is currently open.</div>
@@ -1350,7 +1351,7 @@ function PettyCashFundTab(props: any) {
                 style={{padding:'8px 10px',border:`1.5px solid ${C.lightGray}`,borderRadius:6,fontSize:12,fontFamily:'inherit',boxSizing:'border-box'}}/>
               <input type="number" value={line.amount} onChange={e=>updateVoucherLine(idx,'amount',e.target.value)} onFocus={e=>e.target.select()} onBlur={e=>{if(!e.target.value.trim()) updateVoucherLine(idx,'amount','0')}}
                 style={{padding:'8px 10px',border:`1.5px solid ${C.lightGray}`,borderRadius:6,fontSize:12,fontFamily:'inherit',boxSizing:'border-box'}}/>
-              {voucherForm.lines.length>1 && <button onClick={()=>removeVoucherLine(idx)} style={{background:'none',border:'none',color:C.red,cursor:'pointer',fontSize:14}}>✕</button>}
+              {voucherForm.lines.length>1 && <button onClick={()=>removeVoucherLine(idx)} style={{background:'none',border:'none',color:C.red,cursor:'pointer',fontSize:14}}><Ic n="x"/></button>}
             </div>
           ))}
           <button onClick={addVoucherLine} style={{padding:'6px 12px',fontSize:10,fontWeight:700,background:`${C.purple}12`,border:`1px solid ${C.purple}44`,color:C.purple,borderRadius:5,cursor:'pointer',marginBottom:14}}>+ Add Line</button>
@@ -1588,7 +1589,7 @@ function Modal({ title, children, onClose }: any) {
       <div style={{ background: 'white', borderRadius: 12, width: '100%', maxWidth: 500, overflow: 'hidden' }}>
         <div style={{ background: C.dark, color: 'white', padding: '15px 20px', display: 'flex', justifyContent: 'space-between' }}>
           <span style={{ fontWeight: 900 }}>{title}</span>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer' }}>✕</button>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer' }}><Ic n="x"/></button>
         </div>
         <div style={{ padding: 20 }}>{children}</div>
       </div>

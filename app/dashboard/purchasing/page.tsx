@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
+import Ic from '@/components/Icon'
 import { SkeletonPanel } from '@/components/Skeleton'
 import { createClient } from '@/lib/supabase'
 import { fetchAll as fetchAllPages } from '@/lib/fetchAll'
@@ -499,7 +500,7 @@ export default function PurchasingPage(){
         ))}
       </div>
 
-      {error && <div style={{background:`${C.red}12`,border:`1px solid ${C.red}44`,borderRadius:8,padding:'10px 16px',fontSize:12,color:C.red,marginBottom:16}}>{error} <button onClick={()=>setError('')} style={{float:'right',background:'none',border:'none',color:C.red,cursor:'pointer',fontWeight:800}}>✕</button></div>}
+      {error && <div style={{background:`${C.red}12`,border:`1px solid ${C.red}44`,borderRadius:8,padding:'10px 16px',fontSize:12,color:C.red,marginBottom:16}}>{error} <button onClick={()=>setError('')} style={{float:'right',background:'none',border:'none',color:C.red,cursor:'pointer',fontWeight:800}}><Ic n="x"/></button></div>}
 
       {loading ? (
         <SkeletonPanel kpis={4} rows={8} cols={6} label="Loading purchasing"/>
@@ -519,14 +520,14 @@ export default function PurchasingPage(){
               <span style={{fontSize:12,fontWeight:700,color:C.dark}}>{selectedReqCount} selected</span>
               <div style={{display:'flex',gap:8}}>
                 <button onClick={clearReqSelection} style={{padding:'7px 14px',fontSize:11,fontWeight:700,background:'transparent',border:`1px solid ${C.lightGray}`,color:C.gray,borderRadius:6,cursor:'pointer'}}>Clear</button>
-                <button onClick={deleteSelectedRequests} disabled={saving} style={{padding:'7px 14px',fontSize:11,fontWeight:700,background:C.red,border:'none',color:C.white,borderRadius:6,cursor:'pointer'}}>{saving?'Deleting…':`🗑 Delete ${selectedReqCount}`}</button>
+                <button onClick={deleteSelectedRequests} disabled={saving} style={{padding:'7px 14px',fontSize:11,fontWeight:700,background:C.red,border:'none',color:C.white,borderRadius:6,cursor:'pointer'}}>{saving?'Deleting…':<><Ic n="trash" sp/>{`Delete ${selectedReqCount}`}</>}</button>
               </div>
             </div>
           )}
 
           {readyGroups.length>0 && (
             <div style={{background:`${C.accent}0d`,border:`1.5px solid ${C.accent}66`,borderRadius:12,padding:'14px 18px',marginBottom:16}}>
-              <div style={{fontSize:12,fontWeight:900,color:C.darkGreen,letterSpacing:1,textTransform:'uppercase',marginBottom:4}}>🛒 Ready to Buy — approved quotes with an active PO ({readyToBuy.length})</div>
+              <div style={{fontSize:12,fontWeight:900,color:C.darkGreen,letterSpacing:1,textTransform:'uppercase',marginBottom:4}}><Ic n="cart" sp/>Ready to Buy — approved quotes with an active PO ({readyToBuy.length})</div>
               <div style={{fontSize:11,color:C.gray,marginBottom:10}}>Quotes are approved and the client PO is in — these just need a supplier Purchase Order.</div>
               {readyGroups.map(([po, bySup])=>(
                 <div key={po} style={{background:C.white,border:`1px solid ${C.lightGray}`,borderRadius:8,padding:'10px 14px',marginBottom:8}}>
@@ -537,7 +538,7 @@ export default function PurchasingPage(){
                         <b>{suppliers.find(s=>s.id===g.supplierId)?.name||'Supplier'}</b> · {fmt(g.total)}
                         <div style={{color:C.gray,marginTop:2}}>{g.reqs.map(r=>`${r.qty_needed} ${r.unit||''} ${r.material_name}`).join(' · ')}</div>
                       </div>
-                      {canEdit && <button disabled={saving} onClick={()=>releasePOBundle(g.reqs,g.supplierId)} style={{padding:'7px 14px',fontSize:10,fontWeight:800,background:C.accent,border:'none',color:C.white,borderRadius:6,cursor:'pointer',whiteSpace:'nowrap'}}>Release PO →</button>}
+                      {canEdit && <button disabled={saving} onClick={()=>releasePOBundle(g.reqs,g.supplierId)} style={{padding:'7px 14px',fontSize:10,fontWeight:800,background:C.accent,border:'none',color:C.white,borderRadius:6,cursor:'pointer',whiteSpace:'nowrap'}}>Release PO<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>}
                     </div>
                   ))}
                 </div>
@@ -573,7 +574,7 @@ export default function PurchasingPage(){
                     </div>
                     <div style={{display:'flex',alignItems:'center',gap:10}}>
                       <span style={{padding:'3px 12px',borderRadius:20,background:`${statusColor(req.status)}18`,color:statusColor(req.status),fontSize:10,fontWeight:800}}>{req.status}</span>
-                      <span style={{color:C.gray,fontSize:14}}>{isExpanded?'▲':'▼'}</span>
+                      <span style={{color:C.gray,fontSize:14}}>{isExpanded?<Ic n="chevron-up"/>:<Ic n="chevron-down"/>}</span>
                     </div>
                   </div>
                   {isExpanded && (
@@ -603,13 +604,13 @@ export default function PurchasingPage(){
                             </tr></thead>
                             <tbody>{reqQuotes.map(q=>(
                               <tr key={q.id} style={{borderBottom:`1px solid ${C.lightGray}`,background:q.selected?`${C.accent}0a`:'transparent'}}>
-                                <td style={{padding:'6px 10px',fontWeight:700}}>{suppliers.find(s=>s.id===q.supplier_id)?.name||'—'} {q.selected && <span style={{color:C.accent,fontSize:10}}>✓ Selected</span>}</td>
+                                <td style={{padding:'6px 10px',fontWeight:700}}>{suppliers.find(s=>s.id===q.supplier_id)?.name||'—'} {q.selected && <span style={{color:C.accent,fontSize:10}}><Ic n="check" sp/>Selected</span>}</td>
                                 <td style={{padding:'6px 10px',fontWeight:800,color:reqQuotes[0].id===q.id?C.accent:C.dark}}>{fmt(q.quoted_price)}{reqQuotes[0].id===q.id && <span style={{fontSize:9,color:C.accent,marginLeft:4}}>lowest</span>}</td>
                                 <td style={{padding:'6px 10px',color:C.gray}}>{q.quoted_date}</td>
                                 <td style={{padding:'6px 10px',color:C.gray,fontSize:11}}>{q.notes||'—'}</td>
                                 <td style={{padding:'6px 10px',display:'flex',gap:6}}>
                                   {canEdit && !winningQuote && req.status!=='Cancelled' && <button onClick={()=>approveQuote(req,q)} style={{background:`${C.accent}18`,border:`1px solid ${C.accent}44`,color:C.accent,borderRadius:4,padding:'4px 9px',cursor:'pointer',fontSize:9,fontWeight:700}}>Approve</button>}
-                                  {canEdit && !q.selected && <button onClick={()=>deleteQuote(q.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'4px 9px',cursor:'pointer',fontSize:9,fontWeight:700}}>✕</button>}
+                                  {canEdit && !q.selected && <button onClick={()=>deleteQuote(q.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'4px 9px',cursor:'pointer',fontSize:9,fontWeight:700}}><Ic n="x"/></button>}
                                 </td>
                               </tr>
                             ))}</tbody>
@@ -639,7 +640,7 @@ export default function PurchasingPage(){
 
                       <div style={{display:'flex',gap:8}}>
                         {canEdit && winningQuote && !hasReleasedPO && (
-                          <button onClick={()=>releasePOBundle([req], winningQuote.supplier_id)} disabled={saving} style={{padding:'9px 18px',background:`linear-gradient(135deg,${C.purple},#6d28d9)`,border:'none',borderRadius:6,color:C.white,fontSize:11,fontWeight:800,cursor:'pointer'}}>🛒 Release Purchase Order</button>
+                          <button onClick={()=>releasePOBundle([req], winningQuote.supplier_id)} disabled={saving} style={{padding:'9px 18px',background:`linear-gradient(135deg,${C.purple},#6d28d9)`,border:'none',borderRadius:6,color:C.white,fontSize:11,fontWeight:800,cursor:'pointer'}}><Ic n="cart" sp/>Release Purchase Order</button>
                         )}
                         {canEdit && !hasReleasedPO && <button onClick={()=>cancelRequest(req.id)} style={{padding:'9px 18px',background:'transparent',border:`1px solid ${C.red}`,borderRadius:6,color:C.red,fontSize:11,fontWeight:700,cursor:'pointer'}}>Cancel Request</button>}
                       </div>
@@ -650,9 +651,9 @@ export default function PurchasingPage(){
             })}
           {reqPageCount > 1 && (
             <div style={{display:'flex',justifyContent:'center',alignItems:'center',gap:10,marginTop:16}}>
-              <button onClick={()=>setReqPage(p=>Math.max(1,p-1))} disabled={currentReqPage===1} style={{padding:'7px 14px',borderRadius:6,border:`1.5px solid ${C.lightGray}`,background:C.white,color:currentReqPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:currentReqPage===1?'default':'pointer'}}>← Prev</button>
+              <button onClick={()=>setReqPage(p=>Math.max(1,p-1))} disabled={currentReqPage===1} style={{padding:'7px 14px',borderRadius:6,border:`1.5px solid ${C.lightGray}`,background:C.white,color:currentReqPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:currentReqPage===1?'default':'pointer'}}><Ic n="arrow-left" sp/>Prev</button>
               <span style={{fontSize:11,fontWeight:700,color:C.gray}}>Page {currentReqPage} of {reqPageCount}</span>
-              <button onClick={()=>setReqPage(p=>Math.min(reqPageCount,p+1))} disabled={currentReqPage===reqPageCount} style={{padding:'7px 14px',borderRadius:6,border:`1.5px solid ${C.lightGray}`,background:C.white,color:currentReqPage===reqPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:currentReqPage===reqPageCount?'default':'pointer'}}>Next →</button>
+              <button onClick={()=>setReqPage(p=>Math.min(reqPageCount,p+1))} disabled={currentReqPage===reqPageCount} style={{padding:'7px 14px',borderRadius:6,border:`1.5px solid ${C.lightGray}`,background:C.white,color:currentReqPage===reqPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:currentReqPage===reqPageCount?'default':'pointer'}}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
             </div>
           )}
           </>}
@@ -704,7 +705,7 @@ export default function PurchasingPage(){
                               <td style={{padding:'6px 10px',fontWeight:700}}>{m.material_name}</td>
                               <td style={{padding:'6px 10px',color:C.gray}}>{m.unit||'—'}</td>
                               <td style={{padding:'6px 10px',fontWeight:800,color:C.accent}}>{fmt(m.price)}</td>
-                              <td style={{padding:'6px 10px'}}>{canEdit && <button onClick={()=>deleteSupplierMaterial(m.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'3px 8px',cursor:'pointer',fontSize:9}}>✕</button>}</td>
+                              <td style={{padding:'6px 10px'}}>{canEdit && <button onClick={()=>deleteSupplierMaterial(m.id)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'3px 8px',cursor:'pointer',fontSize:9}}><Ic n="x"/></button>}</td>
                             </tr>
                           ))}</tbody>
                         </table>
@@ -740,7 +741,7 @@ export default function PurchasingPage(){
             })
             return (
               <div style={{ marginBottom: 20 }}>
-                <div style={{ fontSize: 10, fontWeight: 800, color: C.purple, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>⚠ Ready to Issue — {readyToIssue.length} approved request{readyToIssue.length===1?'':'s'} awaiting a Purchase Order</div>
+                <div style={{ fontSize: 10, fontWeight: 800, color: C.purple, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}><Ic n="alert" sp/>Ready to Issue — {readyToIssue.length} approved request{readyToIssue.length===1?'':'s'} awaiting a Purchase Order</div>
                 {Object.entries(bySupplier).map(([supId, groupReqs]) => {
                   const sup = suppliers.find(s => s.id === supId)
                   const checkedReqs = groupReqs.filter(r => bundleSelections[r.id] !== false) // default checked
@@ -752,7 +753,7 @@ export default function PurchasingPage(){
                     <div key={supId} style={{ background: `${C.purple}0a`, border: `1px solid ${C.purple}44`, borderRadius: 10, padding: '14px 18px', marginBottom: 10 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                         <div style={{ fontWeight: 800, fontSize: 13, color: C.dark }}>{sup?.name || 'No supplier selected'} <span style={{ fontWeight: 600, color: C.gray, fontSize: 11 }}>— {groupReqs.length} item{groupReqs.length===1?'':'s'} ready</span></div>
-                        {canEdit && supId!=='__none__' && <button onClick={() => releasePOBundle(checkedReqs, supId)} disabled={saving || checkedReqs.length===0} style={{ padding: '9px 18px', background: `linear-gradient(135deg,${C.purple},#6d28d9)`, border: 'none', borderRadius: 6, color: C.white, fontSize: 11, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', opacity: checkedReqs.length===0?0.5:1 }}>🛒 Issue PO — {checkedReqs.length} item{checkedReqs.length===1?'':'s'} ({fmt(groupTotal)})</button>}
+                        {canEdit && supId!=='__none__' && <button onClick={() => releasePOBundle(checkedReqs, supId)} disabled={saving || checkedReqs.length===0} style={{ padding: '9px 18px', background: `linear-gradient(135deg,${C.purple},#6d28d9)`, border: 'none', borderRadius: 6, color: C.white, fontSize: 11, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', opacity: checkedReqs.length===0?0.5:1 }}><Ic n="cart" sp/>Issue PO — {checkedReqs.length} item{checkedReqs.length===1?'':'s'} ({fmt(groupTotal)})</button>}
                       </div>
                       {groupReqs.map(req => {
                         const winning = quotes.find(q => q.material_request_id === req.id && q.selected)
@@ -817,14 +818,14 @@ export default function PurchasingPage(){
                     </div>
                   )}
                   <div style={{marginBottom:8}}>
-                    <button onClick={()=>printSupplierPO(o, sup, currentUserName)} style={{padding:'5px 12px',fontSize:10,fontWeight:700,background:`${C.blue}12`,border:`1px solid ${C.blue}44`,color:C.blue,borderRadius:5,cursor:'pointer'}}>🖨 Export PO</button>
+                    <button onClick={()=>printSupplierPO(o, sup, currentUserName)} style={{padding:'5px 12px',fontSize:10,fontWeight:700,background:`${C.blue}12`,border:`1px solid ${C.blue}44`,color:C.blue,borderRadius:5,cursor:'pointer'}}><Ic n="print" sp/>Export PO</button>
                   </div>
 
                   {o.status==='Pending Approval' && (
                     <div style={{background:`${C.amber}0a`,border:`1px solid ${C.amber}44`,borderRadius:8,padding:12,marginBottom:8,display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:10}}>
-                      <span style={{fontSize:11,color:C.amber}}>⚠ Above the {fmt(approvalThreshold)} threshold — needs sign-off from a full-access user before it can be received.</span>
+                      <span style={{fontSize:11,color:C.amber}}><Ic n="alert" sp/>Above the {fmt(approvalThreshold)} threshold — needs sign-off from a full-access user before it can be received.</span>
                       {fullAccess ? (
-                        <button onClick={()=>approvePO(o)} style={{padding:'7px 16px',background:C.amber,border:'none',borderRadius:6,color:C.white,fontSize:11,fontWeight:700,cursor:'pointer'}}>✓ Approve Release</button>
+                        <button onClick={()=>approvePO(o)} style={{padding:'7px 16px',background:C.amber,border:'none',borderRadius:6,color:C.white,fontSize:11,fontWeight:700,cursor:'pointer'}}><Ic n="check" sp/>Approve Release</button>
                       ) : (
                         <span style={{fontSize:10,color:C.gray,fontStyle:'italic'}}>Waiting on approval</span>
                       )}
@@ -833,7 +834,7 @@ export default function PurchasingPage(){
 
                   {(o.status==='Released'||o.status==='Partially Delivered') && (
                     <div style={{background:'#f9fbf9',borderRadius:8,padding:'10px 12px',marginBottom:8,fontSize:11,color:C.gray}}>
-                      📦 Awaiting delivery — received by the Tool Keeper in Inventory's Receiving tab, not here.
+                      <Ic n="package" sp/>Awaiting delivery — received by the Tool Keeper in Inventory's Receiving tab, not here.
                     </div>
                   )}
 
@@ -869,23 +870,23 @@ export default function PurchasingPage(){
                   )}
 
                   {o.approved_by && (
-                    <div style={{fontSize:10,color:C.gray,marginBottom:6}}>✓ Approved by {o.approved_by} on {new Date(o.approved_at).toLocaleDateString('en-PH')}</div>
+                    <div style={{fontSize:10,color:C.gray,marginBottom:6}}><Ic n="check" sp/>Approved by {o.approved_by} on {new Date(o.approved_at).toLocaleDateString('en-PH')}</div>
                   )}
 
                   {o.status==='Paid' && (
-                    <div style={{fontSize:11,color:C.accent,fontWeight:700}}>✓ Fully received, invoiced, and paid — {invoices.filter(iv=>iv.purchase_order_id===o.id&&iv.sales_invoice_number).map(iv=>`Sales Inv# ${iv.sales_invoice_number}`).join(', ')}</div>
+                    <div style={{fontSize:11,color:C.accent,fontWeight:700}}><Ic n="check" sp/>Fully received, invoiced, and paid — {invoices.filter(iv=>iv.purchase_order_id===o.id&&iv.sales_invoice_number).map(iv=>`Sales Inv# ${iv.sales_invoice_number}`).join(', ')}</div>
                   )}
                   {o.status==='Invoiced' && (
-                    <div style={{fontSize:11,color:C.amber,fontWeight:700}}>✓ Fully invoiced — awaiting payment to close with Accounting.</div>
+                    <div style={{fontSize:11,color:C.amber,fontWeight:700}}><Ic n="check" sp/>Fully invoiced — awaiting payment to close with Accounting.</div>
                   )}
                 </div>
               )
             })}
           {orderPageCount > 1 && (
             <div style={{display:'flex',justifyContent:'center',alignItems:'center',gap:10,marginTop:16}}>
-              <button onClick={()=>setOrderPage(p=>Math.max(1,p-1))} disabled={currentOrderPage===1} style={{padding:'7px 14px',borderRadius:6,border:`1.5px solid ${C.lightGray}`,background:C.white,color:currentOrderPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:currentOrderPage===1?'default':'pointer'}}>← Prev</button>
+              <button onClick={()=>setOrderPage(p=>Math.max(1,p-1))} disabled={currentOrderPage===1} style={{padding:'7px 14px',borderRadius:6,border:`1.5px solid ${C.lightGray}`,background:C.white,color:currentOrderPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:currentOrderPage===1?'default':'pointer'}}><Ic n="arrow-left" sp/>Prev</button>
               <span style={{fontSize:11,fontWeight:700,color:C.gray}}>Page {currentOrderPage} of {orderPageCount}</span>
-              <button onClick={()=>setOrderPage(p=>Math.min(orderPageCount,p+1))} disabled={currentOrderPage===orderPageCount} style={{padding:'7px 14px',borderRadius:6,border:`1.5px solid ${C.lightGray}`,background:C.white,color:currentOrderPage===orderPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:currentOrderPage===orderPageCount?'default':'pointer'}}>Next →</button>
+              <button onClick={()=>setOrderPage(p=>Math.min(orderPageCount,p+1))} disabled={currentOrderPage===orderPageCount} style={{padding:'7px 14px',borderRadius:6,border:`1.5px solid ${C.lightGray}`,background:C.white,color:currentOrderPage===orderPageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:currentOrderPage===orderPageCount?'default':'pointer'}}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
             </div>
           )}
           </>}
@@ -901,7 +902,7 @@ export default function PurchasingPage(){
           <div style={{background:'white',borderRadius:16,width:'100%',maxWidth:480,boxShadow:'0 25px 50px -12px rgba(0,0,0,0.5)'}}>
             <div style={{background:`linear-gradient(135deg, ${C.dark}, ${C.darkGreen})`,color:'white',padding:'18px 24px',display:'flex',justifyContent:'space-between'}}>
               <span style={{fontWeight:900,textTransform:'uppercase',letterSpacing:1}}>{selectedSup?'Edit':'New'} Supplier</span>
-              <button onClick={()=>setShowSupModal(false)} style={{background:'none',border:'none',color:'white',cursor:'pointer',fontSize:18}}>✕</button>
+              <button onClick={()=>setShowSupModal(false)} style={{background:'none',border:'none',color:'white',cursor:'pointer',fontSize:18}}><Ic n="x"/></button>
             </div>
             <div style={{padding:24}}>
               <Field label="Supplier Name" value={supForm.name} onChange={(v:string)=>setSupForm(p=>({...p,name:v}))} />
@@ -927,7 +928,7 @@ export default function PurchasingPage(){
           <div style={{background:'white',borderRadius:16,width:'100%',maxWidth:520,boxShadow:'0 25px 50px -12px rgba(0,0,0,0.5)'}}>
             <div style={{background:`linear-gradient(135deg, ${C.dark}, ${C.darkGreen})`,color:'white',padding:'18px 24px',display:'flex',justifyContent:'space-between'}}>
               <span style={{fontWeight:900,textTransform:'uppercase',letterSpacing:1}}>Log Material Request</span>
-              <button onClick={()=>setShowNewReqModal(false)} style={{background:'none',border:'none',color:'white',cursor:'pointer',fontSize:18}}>✕</button>
+              <button onClick={()=>setShowNewReqModal(false)} style={{background:'none',border:'none',color:'white',cursor:'pointer',fontSize:18}}><Ic n="x"/></button>
             </div>
             <div style={{padding:24}}>
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0 14px'}}>

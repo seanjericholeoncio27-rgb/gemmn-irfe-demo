@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
+import Ic from '@/components/Icon'
 import { isInvoiceOverdue as isInvoiceOverdueShared } from '@/lib/paymentTerms'
 import { QUOTATION_SELECT, INVOICE_SELECT } from '@/lib/listColumns'
 import { SkeletonPanel } from '@/components/Skeleton'
@@ -959,7 +960,7 @@ export default function ProjectsPage(){
     <div style={{background:C.white,borderRadius:12,boxShadow:'0 2px 16px rgba(0,0,0,0.07)',overflow:'hidden'}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'12px 16px'}}>
         <span style={{fontSize:11,color:C.gray,fontWeight:700}}>{monitorLoading?'Loading…':`${monitorRows.length} line${monitorRows.length===1?'':'s'} across ${filtered.length} project${filtered.length===1?'':'s'} — delivery, DR#, CR# and collection cells apply to the whole PO and also update the project card`}</span>
-        <button onClick={exportMonitor} disabled={monitorRows.length===0} style={{padding:'8px 16px',fontSize:11,fontWeight:800,background:`${C.accent}18`,border:`1px solid ${C.accent}55`,color:C.accent,borderRadius:6,cursor:'pointer'}}>⬇ Export to Excel</button>
+        <button onClick={exportMonitor} disabled={monitorRows.length===0} style={{padding:'8px 16px',fontSize:11,fontWeight:800,background:`${C.accent}18`,border:`1px solid ${C.accent}55`,color:C.accent,borderRadius:6,cursor:'pointer'}}><Ic n="download" sp/>Export to Excel</button>
       </div>
       <div style={{overflowX:'auto'}}>
         <table style={{borderCollapse:'collapse',minWidth:1900,width:'100%'}}>
@@ -1029,7 +1030,7 @@ export default function ProjectsPage(){
           </select>
         </div>
         <div style={{display:'flex',gap:4,background:'#eef3ef',borderRadius:20,padding:3}}>
-          {([['cards','▦ Cards'],['monitor','☰ Monitoring']] as const).map(([k,l])=>(
+          {([['cards',<><Ic n="grid" sp/>{'Cards'}</>],['monitor',<><Ic n="list" sp/>{'Monitoring'}</>]] as const).map(([k,l])=>(
             <button key={k} onClick={()=>setViewMode(k)} style={{padding:'6px 14px',borderRadius:18,border:'none',background:viewMode===k?C.white:'transparent',boxShadow:viewMode===k?'0 1px 4px rgba(0,0,0,0.12)':'none',color:viewMode===k?C.dark:C.gray,fontSize:11,fontWeight:800,cursor:'pointer'}}>{l}</button>
           ))}
         </div>
@@ -1118,9 +1119,9 @@ export default function ProjectsPage(){
       {/* PAGINATION */}
       {!loading && viewMode==='cards' && pageCount > 1 && (
         <div style={{ display:'flex', justifyContent:'center', alignItems:'center', gap:10, marginTop:26 }}>
-          <button onClick={()=>setPage(p=>Math.max(1,p-1))} disabled={currentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:currentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:currentPage===1?'default':'pointer'}}>← Prev</button>
+          <button onClick={()=>setPage(p=>Math.max(1,p-1))} disabled={currentPage===1} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:currentPage===1?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:currentPage===1?'default':'pointer'}}><Ic n="arrow-left" sp/>Prev</button>
           <span style={{ fontSize:11, fontWeight:700, color:C.gray }}>Page {currentPage} of {pageCount}</span>
-          <button onClick={()=>setPage(p=>Math.min(pageCount,p+1))} disabled={currentPage===pageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:currentPage===pageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:currentPage===pageCount?'default':'pointer'}}>Next →</button>
+          <button onClick={()=>setPage(p=>Math.min(pageCount,p+1))} disabled={currentPage===pageCount} style={{padding:'7px 14px',borderRadius:8,border:`1.5px solid ${C.lightGray}`,background:C.white,color:currentPage===pageCount?C.lightGray:C.dark,fontSize:11,fontWeight:700,cursor:currentPage===pageCount?'default':'pointer'}}>Next<Ic n="arrow-right" style={{marginLeft:'0.4em'}}/></button>
         </div>
       )}
 
@@ -1130,7 +1131,7 @@ export default function ProjectsPage(){
           <div style={{background:'white',borderRadius:16,width:'100%',maxWidth:820,maxHeight:'92vh',overflowY:'auto',boxShadow:'0 25px 50px -12px rgba(0,0,0,0.5)'}}>
             <div style={{background:`linear-gradient(135deg, ${C.dark}, ${C.darkGreen})`,color:'white',padding:'18px 24px',display:'flex',justifyContent:'space-between'}}>
               <span style={{fontWeight:900,textTransform:'uppercase',letterSpacing:1}}>{selected ? 'Update Project' : 'Initiate New Project'}</span>
-              <button onClick={()=>setShowModal(false)} style={{background:'none',border:'none',color:'white',cursor:'pointer',fontSize:18}}>✕</button>
+              <button onClick={()=>setShowModal(false)} style={{background:'none',border:'none',color:'white',cursor:'pointer',fontSize:18}}><Ic n="x"/></button>
             </div>
             <div style={{padding:24}}>
 
@@ -1150,7 +1151,7 @@ export default function ProjectsPage(){
                   <Field label="System ID" value={form.id} onChange={(v:string)=>{ f('id')(v); checkId(v) }} disabled={!!selected} skipDefault/>
                   {!selected && form.id && (
                     <div style={{fontSize:11,marginTop:-10,marginBottom:12,fontWeight:700,color: checkingId ? C.gray : (idAvailable ? C.accent : C.red)}}>
-                      {checkingId ? 'Checking availability…' : (idAvailable ? '✓ ID available' : '⚠ This ID is already taken')}
+                      {checkingId ? 'Checking availability…' : (idAvailable ? <><Ic n="check" sp/>{'ID available'}</> : <><Ic n="alert" sp/>{'This ID is already taken'}</>)}
                     </div>
                   )}
                 </div>
@@ -1237,8 +1238,8 @@ export default function ProjectsPage(){
                   </div>
                   {bomNeedsSync && (
                     <div style={{ background:`${C.amber}12`, border:`1px solid ${C.amber}44`, borderRadius:8, padding:'10px 14px', marginBottom:12, display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, flexWrap:'wrap' }}>
-                      <span style={{ fontSize:11, color:C.amber }}>⚠ This BOM is outdated or missing lines from a linked quotation ({bomMissingQuotes.length>0 ? bomMissingQuotes.map(q=>q.id).join(', ')+' not in BOM' : 'newer version available'}) — sync to update.</span>
-                      {canEdit && <button type="button" onClick={()=>syncBomWithLatestVersions(form.po_number)} style={{ padding:'6px 14px', fontSize:10, fontWeight:800, color:C.white, background:C.amber, border:'none', borderRadius:6, cursor:'pointer', whiteSpace:'nowrap' }}>🔄 Sync BOM Now</button>}
+                      <span style={{ fontSize:11, color:C.amber }}><Ic n="alert" sp/>This BOM is outdated or missing lines from a linked quotation ({bomMissingQuotes.length>0 ? bomMissingQuotes.map(q=>q.id).join(', ')+' not in BOM' : 'newer version available'}) — sync to update.</span>
+                      {canEdit && <button type="button" onClick={()=>syncBomWithLatestVersions(form.po_number)} style={{ padding:'6px 14px', fontSize:10, fontWeight:800, color:C.white, background:C.amber, border:'none', borderRadius:6, cursor:'pointer', whiteSpace:'nowrap' }}><Ic n="refresh" sp/>Sync BOM Now</button>}
                     </div>
                   )}
                   {bomRows.length === 0
@@ -1270,7 +1271,7 @@ export default function ProjectsPage(){
                               {g.rows.length===0 && <div style={{ fontSize:10, color:C.gray, fontStyle:'italic' }}>No lines yet for this quotation — sync the BOM or add one manually.</div>}
                               {g.rows.map(r => (
                           <div key={r.id} style={{ border:`1px solid ${r.status_note?C.amber:C.lightGray}`, borderRadius: 8, padding:'10px 12px', marginBottom:8 }}>
-                            {r.status_note && <div style={{ fontSize:9, fontWeight:700, color:C.amber, marginBottom:6 }}>⚠ {r.status_note}</div>}
+                            {r.status_note && <div style={{ fontSize:9, fontWeight:700, color:C.amber, marginBottom:6 }}><Ic n="alert" sp/>{r.status_note}</div>}
                             <div style={{ display:'grid', gridTemplateColumns:'2fr 1fr 0.6fr 0.7fr 0.8fr auto', gap:6, marginBottom:8 }}>
                               <div>
                                 <label style={{fontSize:8,color:C.gray,fontWeight:700,textTransform:'uppercase'}}>Description</label>
@@ -1297,7 +1298,7 @@ export default function ProjectsPage(){
                               </div>
                               {canEdit && (
                                 <div style={{display:'flex',alignItems:'flex-end'}}>
-                                  <button type="button" onClick={()=>removeBomRow(r.id)} title="Delete this material line" style={{ background:`${C.red}18`, border:`1px solid ${C.red}44`, color:C.red, borderRadius:5, cursor:'pointer', fontSize:12, padding:'6px 10px', fontWeight:800 }}>✕</button>
+                                  <button type="button" onClick={()=>removeBomRow(r.id)} title="Delete this material line" style={{ background:`${C.red}18`, border:`1px solid ${C.red}44`, color:C.red, borderRadius:5, cursor:'pointer', fontSize:12, padding:'6px 10px', fontWeight:800 }}><Ic n="x"/></button>
                                 </div>
                               )}
                             </div>
@@ -1335,7 +1336,7 @@ export default function ProjectsPage(){
                             <div key={a.id} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', border:`1px solid ${isCurrent?C.accent:C.lightGray}`, background:isCurrent?`${C.accent}0a`:'transparent', borderRadius:8, padding:'8px 12px', marginBottom:6, fontSize:12 }}>
                               <div>
                                 <span style={{fontWeight:700}}>{a.equipment?.name || a.equipment_id}</span>
-                                {isCurrent && <span style={{fontSize:9,color:C.accent,marginLeft:6}}>● CURRENT</span>}
+                                {isCurrent && <span style={{fontSize:9,color:C.accent,marginLeft:6}}><Ic n="dot" sp/>CURRENT</span>}
                                 <div style={{fontSize:10,color:C.gray,marginTop:1}}>{a.operator_name ? `Operator: ${a.operator_name} · ` : ''}{a.start_date}{a.end_date ? ` to ${a.end_date}` : ' (ongoing)'}</div>
                               </div>
                             </div>
@@ -1350,8 +1351,8 @@ export default function ProjectsPage(){
                   {attachments.length === 0 && <div style={{fontSize:11,color:C.gray,fontStyle:'italic',marginBottom:10}}>No files attached yet — client PO scans, contracts, etc.</div>}
                   {attachments.map(att => (
                     <div key={att.id} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', border:`1px solid ${C.lightGray}`, borderRadius:8, padding:'8px 12px', marginBottom:6, fontSize:12 }}>
-                      <button type="button" onClick={()=>openAttachment(att)} style={{background:'none',border:'none',color:C.blue,cursor:'pointer',fontSize:12,textDecoration:'underline',padding:0,textAlign:'left'}}>📎 {att.file_name}</button>
-                      {canEdit && <button type="button" onClick={()=>deleteAttachment(att, form.po_number)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'3px 8px',cursor:'pointer',fontSize:10}}>✕</button>}
+                      <button type="button" onClick={()=>openAttachment(att)} style={{background:'none',border:'none',color:C.blue,cursor:'pointer',fontSize:12,textDecoration:'underline',padding:0,textAlign:'left'}}><Ic n="clip" sp/>{att.file_name}</button>
+                      {canEdit && <button type="button" onClick={()=>deleteAttachment(att, form.po_number)} style={{background:`${C.red}18`,border:`1px solid ${C.red}44`,color:C.red,borderRadius:4,padding:'3px 8px',cursor:'pointer',fontSize:10}}><Ic n="x"/></button>}
                     </div>
                   ))}
                   {canEdit && (
@@ -1446,7 +1447,7 @@ export default function ProjectsPage(){
           <div style={{background:'white',borderRadius:16,width:'100%',maxWidth:620,maxHeight:'88vh',overflowY:'auto',boxShadow:'0 25px 50px -12px rgba(0,0,0,0.5)'}}>
             <div style={{background:`linear-gradient(135deg, ${C.dark}, ${C.darkGreen})`,color:'white',padding:'18px 24px',display:'flex',justifyContent:'space-between'}}>
               <span style={{fontWeight:900,textTransform:'uppercase',letterSpacing:1}}>New Project from PO</span>
-              <button onClick={()=>setShowNewPOFlow(false)} style={{background:'none',border:'none',color:'white',cursor:'pointer',fontSize:18}}>✕</button>
+              <button onClick={()=>setShowNewPOFlow(false)} style={{background:'none',border:'none',color:'white',cursor:'pointer',fontSize:18}}><Ic n="x"/></button>
             </div>
             <div style={{padding:24}}>
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0 14px'}}>
@@ -1454,7 +1455,7 @@ export default function ProjectsPage(){
                   <Field label="PO Number" value={poForm.po_number} onChange={(v:string)=>{setPoForm(p=>({...p,po_number:v})); checkPoNumber(v); fetchAvailableQuotations(v)}} placeholder="e.g. PO-2026-014" error={poFormAttempted && !poForm.po_number.trim() ? 'Required' : undefined} skipDefault/>
                   {poForm.po_number && (
                     <div style={{fontSize:11,marginTop:-10,marginBottom:12,fontWeight:700,color:poNumberTaken?C.red:C.accent}}>
-                      {poNumberTaken?'⚠ Already linked to a project':'✓ Available — this becomes the Project ID'}
+                      {poNumberTaken?<><Ic n="alert" sp/>{'Already linked to a project'}</>:<><Ic n="check" sp/>{'Available — this becomes the Project ID'}</>}
                     </div>
                   )}
                 </div>
@@ -1539,13 +1540,13 @@ export default function ProjectsPage(){
           <div style={{background:'white',borderRadius:16,width:'100%',maxWidth:760,maxHeight:'88vh',overflowY:'auto',boxShadow:'0 25px 50px -12px rgba(0,0,0,0.5)'}}>
             <div style={{background:`linear-gradient(135deg, ${C.dark}, ${C.darkGreen})`,color:'white',padding:'18px 24px',display:'flex',justifyContent:'space-between'}}>
               <span style={{fontWeight:900,textTransform:'uppercase',letterSpacing:1}}>Create Invoice — PO {selected.po_number}</span>
-              <button onClick={()=>setShowInvoiceFlow(false)} style={{background:'none',border:'none',color:'white',cursor:'pointer',fontSize:18}}>✕</button>
+              <button onClick={()=>setShowInvoiceFlow(false)} style={{background:'none',border:'none',color:'white',cursor:'pointer',fontSize:18}}><Ic n="x"/></button>
             </div>
             <div style={{padding:24}}>
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0 14px'}}>
                 <div>
                   <Field label="Invoice ID" value={newInvForm.id} onChange={(v:string)=>{setNewInvForm(p=>({...p,id:v})); checkNewInvId(v)}} skipDefault/>
-                  {newInvForm.id && <div style={{fontSize:11,marginTop:-10,marginBottom:12,fontWeight:700,color:invIdAvail?C.accent:C.red}}>{invIdAvail?'✓ Available':'⚠ Already taken'}</div>}
+                  {newInvForm.id && <div style={{fontSize:11,marginTop:-10,marginBottom:12,fontWeight:700,color:invIdAvail?C.accent:C.red}}>{invIdAvail?<><Ic n="check" sp/>{'Available'}</>:<><Ic n="alert" sp/>{'Already taken'}</>}</div>}
                 </div>
                 <Field label="Invoice Date" type="date" value={newInvForm.date} onChange={(v:string)=>setNewInvForm(p=>({...p,date:v}))} />
               </div>
@@ -1601,7 +1602,7 @@ export default function ProjectsPage(){
           <div style={{background:'white',borderRadius:16,width:'100%',maxWidth:520,maxHeight:'88vh',overflowY:'auto',boxShadow:'0 25px 50px -12px rgba(0,0,0,0.5)'}}>
             <div style={{background:`linear-gradient(135deg, ${C.dark}, ${C.darkGreen})`,color:'white',padding:'18px 24px',display:'flex',justifyContent:'space-between'}}>
               <span style={{fontWeight:900,textTransform:'uppercase',letterSpacing:1}}>Fulfill: {fulfillingRow.description}</span>
-              <button onClick={()=>setFulfillingRow(null)} style={{background:'none',border:'none',color:'white',cursor:'pointer',fontSize:18}}>✕</button>
+              <button onClick={()=>setFulfillingRow(null)} style={{background:'none',border:'none',color:'white',cursor:'pointer',fontSize:18}}><Ic n="x"/></button>
             </div>
             <div style={{padding:24}}>
               <div style={{fontSize:12,color:C.gray,marginBottom:16}}>
@@ -1651,7 +1652,7 @@ export default function ProjectsPage(){
           <div style={{background:'white',borderRadius:16,width:'100%',maxWidth:560,maxHeight:'80vh',overflowY:'auto',boxShadow:'0 25px 50px -12px rgba(0,0,0,0.5)'}}>
             <div style={{background:`linear-gradient(135deg, ${C.dark}, ${C.darkGreen})`,color:'white',padding:'18px 24px',display:'flex',justifyContent:'space-between'}}>
               <span style={{fontWeight:900,textTransform:'uppercase',letterSpacing:1}}>Attach Quotation to PO {selected.po_number}</span>
-              <button onClick={()=>setShowAddQuoToProject(false)} style={{background:'none',border:'none',color:'white',cursor:'pointer',fontSize:18}}>✕</button>
+              <button onClick={()=>setShowAddQuoToProject(false)} style={{background:'none',border:'none',color:'white',cursor:'pointer',fontSize:18}}><Ic n="x"/></button>
             </div>
             <div style={{padding:24}}>
               {availableQuotations.length === 0
