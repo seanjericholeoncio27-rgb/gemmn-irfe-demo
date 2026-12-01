@@ -1234,6 +1234,68 @@ export default function QuotationsPage() {
     const copy = [...p]; copy.splice(at, 0, { kind: 'note', description: '' } as ItemRow); return copy
   })
   const removeItem = (idx: number) => setItems(p => p.filter((_, i) => i !== idx))
+  const renderMaterialRow = (item: any, idx: number) => (
+                      <div key={idx} style={{ marginBottom: 8, paddingLeft: 10 }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: '20px 2fr 1.3fr 1fr 1fr 1.5fr auto', gap: 8, alignItems: 'center' }}>
+                          <span style={{ color: C.gray, fontSize: 11 }}>↳</span>
+                          <input value={item.description} onFocus={e => e.target.select()} onChange={e => updateItem(idx, 'description', e.target.value)} placeholder="Material description (e.g. S/S304 SQR. TUBE)" style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontStyle: 'italic', boxSizing: 'border-box' }} />
+                          <input value={item.dimension || ''} onFocus={e => e.target.select()} onChange={e => updateItem(idx, 'dimension', e.target.value.toUpperCase())} onBlur={e => { if (!e.target.value.trim()) updateItem(idx, 'dimension', 'N/A') }} style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, boxSizing: 'border-box' }} />
+                          <input type="number" value={item.qty} onFocus={e => e.target.select()} onChange={e => updateItem(idx, 'qty', e.target.value)} onBlur={e => { if (!e.target.value.trim()) updateItem(idx, 'qty', '0') }} required style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, boxSizing: 'border-box' }} />
+                          <select value={item.unit} onChange={e => updateItem(idx, 'unit', e.target.value)} style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontFamily: 'inherit', boxSizing: 'border-box' }}>
+                            <option value="">Unit…</option>
+                            {UNIT_OPTIONS.map(u => <option key={u} value={u}>{u}</option>)}
+                          </select>
+                          <input type="number" value={item.price} onFocus={e => e.target.select()} onChange={e => updateItem(idx, 'price', e.target.value)} onBlur={e => { if (!e.target.value.trim()) updateItem(idx, 'price', '0') }} required style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, boxSizing: 'border-box' }} />
+                          <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '7px 9px', cursor: 'pointer', fontWeight: 900, fontSize: 12 }}>✕</button>
+                        </div>
+                        {(() => {
+                          const req = item.line_uid ? requestForLine(item.line_uid) : null
+                          const approvedQuote = item.line_uid ? approvedQuoteForLine(item.line_uid) : null
+                          if (approvedQuote) {
+                            return (
+                              <div style={{ marginLeft: 28, marginTop: 4, fontSize: 10, color: C.gray }}>
+                                ✓ Purchasing quote approved — <b style={{ color: C.dark }}>{approvedQuote.suppliers?.name}</b> at <b style={{ color: C.accent }}>{fmt(approvedQuote.quoted_price)}</b>
+                                {' '}{Number(item.price) === Number(approvedQuote.quoted_price)
+                                  ? <span style={{ color: C.accent, fontWeight: 700 }}>· applied</span>
+                                  : <button onClick={() => updateItem(idx, 'price', approvedQuote.quoted_price)} style={{ background: 'none', border: 'none', color: C.blue, cursor: 'pointer', fontSize: 10, fontWeight: 700, textDecoration: 'underline', padding: 0 }}>use this price</button>}
+                              </div>
+                            )
+                          }
+                          if (req) {
+                            return <div style={{ marginLeft: 28, marginTop: 4, fontSize: 10, color: C.purple }}>⏳ Sent to Purchasing for a quote — status: {req.status}</div>
+                          }
+                          return (
+                            <div style={{ marginLeft: 28, marginTop: 4 }}>
+                              <button onClick={() => sendMaterialToPurchasing(item)} style={{ background: `${C.purple}12`, border: `1px solid ${C.purple}44`, color: C.purple, borderRadius: 5, padding: '3px 9px', cursor: 'pointer', fontSize: 10, fontWeight: 700 }}>📨 Request Supplier Quote</button>
+                            </div>
+                          )
+                        })()}
+                        {(() => {
+                          if (!Number(item.price) && !(item.line_uid && approvedQuoteForLine(item.line_uid))) return (
+                            <div style={{ marginLeft: 28, marginTop: 4, fontSize: 10, fontWeight: 700, color: C.amber }}>⏳ Awaiting quote — ₱0 is fine in Draft</div>
+                          )
+                          return null
+                        })()}
+                        {(() => {
+                          // Once Purchasing's quote is approved it is the only price shown
+                          if (item.line_uid && approvedQuoteForLine(item.line_uid)) return null
+                          const matches = findSupplierPrices(item.description || '')
+                          if (matches.length === 0) return null
+                          const cheapest = matches[0]
+                          return (
+                            <div style={{ marginLeft: 28, marginTop: 4, fontSize: 10, color: C.gray }}>
+                              💰 Purchasing has this from <b style={{ color: C.dark }}>{cheapest.suppliers?.name}</b> at <b style={{ color: C.accent }}>{fmt(cheapest.price)}</b>
+                              {' '}<button onClick={() => updateItem(idx, 'price', cheapest.price)} style={{ background: 'none', border: 'none', color: C.blue, cursor: 'pointer', fontSize: 10, fontWeight: 700, textDecoration: 'underline', padding: 0 }}>use this price</button>
+                              {matches.length > 1 && <span> · {matches.length - 1} other supplier{matches.length > 2 ? 's' : ''} on file</span>}
+                            </div>
+                          )
+                        })()}
+                        <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, marginLeft: 28, fontSize: 10, color: C.gray, cursor: 'pointer' }}>
+                          <input type="checkbox" checked={!!item.show_on_export} onChange={e => updateItem(idx, 'show_on_export', e.target.checked)} />
+                          Show on customer-facing export — description only, dimension is never shown (keeps specs from competitors)
+                        </label>
+                      </div>
+  )
 
   // ── Cost Builder helpers ──────────────────────────────────────────────────
   const toggleBuilder = (idx: number) => {
@@ -1864,68 +1926,11 @@ export default function QuotationsPage() {
                     </div>
                   )
                   if (item.kind === 'material') {
-                    return (
-                      <div key={idx} style={{ marginBottom: 8, paddingLeft: 10 }}>
-                        <div style={{ display: 'grid', gridTemplateColumns: '20px 2fr 1.3fr 1fr 1fr 1.5fr auto', gap: 8, alignItems: 'center' }}>
-                          <span style={{ color: C.gray, fontSize: 11 }}>↳</span>
-                          <input value={item.description} onFocus={e => e.target.select()} onChange={e => updateItem(idx, 'description', e.target.value)} placeholder="Material description (e.g. S/S304 SQR. TUBE)" style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontStyle: 'italic', boxSizing: 'border-box' }} />
-                          <input value={item.dimension || ''} onFocus={e => e.target.select()} onChange={e => updateItem(idx, 'dimension', e.target.value.toUpperCase())} onBlur={e => { if (!e.target.value.trim()) updateItem(idx, 'dimension', 'N/A') }} style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, boxSizing: 'border-box' }} />
-                          <input type="number" value={item.qty} onFocus={e => e.target.select()} onChange={e => updateItem(idx, 'qty', e.target.value)} onBlur={e => { if (!e.target.value.trim()) updateItem(idx, 'qty', '0') }} required style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, boxSizing: 'border-box' }} />
-                          <select value={item.unit} onChange={e => updateItem(idx, 'unit', e.target.value)} style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontFamily: 'inherit', boxSizing: 'border-box' }}>
-                            <option value="">Unit…</option>
-                            {UNIT_OPTIONS.map(u => <option key={u} value={u}>{u}</option>)}
-                          </select>
-                          <input type="number" value={item.price} onFocus={e => e.target.select()} onChange={e => updateItem(idx, 'price', e.target.value)} onBlur={e => { if (!e.target.value.trim()) updateItem(idx, 'price', '0') }} required style={{ width: '100%', padding: '7px 9px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, boxSizing: 'border-box' }} />
-                          <button onClick={() => removeItem(idx)} style={{ background: `${C.red}18`, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 6, padding: '7px 9px', cursor: 'pointer', fontWeight: 900, fontSize: 12 }}>✕</button>
-                        </div>
-                        {(() => {
-                          const req = item.line_uid ? requestForLine(item.line_uid) : null
-                          const approvedQuote = item.line_uid ? approvedQuoteForLine(item.line_uid) : null
-                          if (approvedQuote) {
-                            return (
-                              <div style={{ marginLeft: 28, marginTop: 4, fontSize: 10, color: C.gray }}>
-                                ✓ Purchasing quote approved — <b style={{ color: C.dark }}>{approvedQuote.suppliers?.name}</b> at <b style={{ color: C.accent }}>{fmt(approvedQuote.quoted_price)}</b>
-                                {' '}{Number(item.price) === Number(approvedQuote.quoted_price)
-                                  ? <span style={{ color: C.accent, fontWeight: 700 }}>· applied</span>
-                                  : <button onClick={() => updateItem(idx, 'price', approvedQuote.quoted_price)} style={{ background: 'none', border: 'none', color: C.blue, cursor: 'pointer', fontSize: 10, fontWeight: 700, textDecoration: 'underline', padding: 0 }}>use this price</button>}
-                              </div>
-                            )
-                          }
-                          if (req) {
-                            return <div style={{ marginLeft: 28, marginTop: 4, fontSize: 10, color: C.purple }}>⏳ Sent to Purchasing for a quote — status: {req.status}</div>
-                          }
-                          return (
-                            <div style={{ marginLeft: 28, marginTop: 4 }}>
-                              <button onClick={() => sendMaterialToPurchasing(item)} style={{ background: `${C.purple}12`, border: `1px solid ${C.purple}44`, color: C.purple, borderRadius: 5, padding: '3px 9px', cursor: 'pointer', fontSize: 10, fontWeight: 700 }}>📨 Request Supplier Quote</button>
-                            </div>
-                          )
-                        })()}
-                        {(() => {
-                          if (!Number(item.price) && !(item.line_uid && approvedQuoteForLine(item.line_uid))) return (
-                            <div style={{ marginLeft: 28, marginTop: 4, fontSize: 10, fontWeight: 700, color: C.amber }}>⏳ Awaiting quote — ₱0 is fine in Draft</div>
-                          )
-                          return null
-                        })()}
-                        {(() => {
-                          // Once Purchasing's quote is approved it is the only price shown
-                          if (item.line_uid && approvedQuoteForLine(item.line_uid)) return null
-                          const matches = findSupplierPrices(item.description || '')
-                          if (matches.length === 0) return null
-                          const cheapest = matches[0]
-                          return (
-                            <div style={{ marginLeft: 28, marginTop: 4, fontSize: 10, color: C.gray }}>
-                              💰 Purchasing has this from <b style={{ color: C.dark }}>{cheapest.suppliers?.name}</b> at <b style={{ color: C.accent }}>{fmt(cheapest.price)}</b>
-                              {' '}<button onClick={() => updateItem(idx, 'price', cheapest.price)} style={{ background: 'none', border: 'none', color: C.blue, cursor: 'pointer', fontSize: 10, fontWeight: 700, textDecoration: 'underline', padding: 0 }}>use this price</button>
-                              {matches.length > 1 && <span> · {matches.length - 1} other supplier{matches.length > 2 ? 's' : ''} on file</span>}
-                            </div>
-                          )
-                        })()}
-                        <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, marginLeft: 28, fontSize: 10, color: C.gray, cursor: 'pointer' }}>
-                          <input type="checkbox" checked={!!item.show_on_export} onChange={e => updateItem(idx, 'show_on_export', e.target.checked)} />
-                          Show on customer-facing export — description only, dimension is never shown (keeps specs from competitors)
-                        </label>
-                      </div>
-                    )
+                    // Materials of an item whose Cost Builder is open are edited inside the builder (flow stays top-to-bottom)
+                    let o = idx - 1
+                    while (o >= 0 && (items[o].kind === 'material' || items[o].kind === 'note')) o--
+                    if (o >= 0 && items[o].kind === 'item' && openBuilderIdx === o && canEdit && items[o].cost_breakdown) return null
+                    return renderMaterialRow(item, idx)
                   }
                   previewItemNo++
                   const hasCB = !!item.cost_breakdown
@@ -1988,7 +1993,14 @@ export default function QuotationsPage() {
                             </div>
                           )}
 
-                          <div style={{ fontSize: 10, fontWeight: 800, color: C.gray, textTransform: 'uppercase', marginBottom: 6 }}>Materials (from the item's material lines above)</div>
+                          <div style={{ fontSize: 10, fontWeight: 800, color: C.gray, textTransform: 'uppercase', marginBottom: 6 }}>Materials</div>
+                          {itemMaterials.length > 0 && (() => {
+                            const idxs: number[] = []
+                            let j = idx + 1
+                            while (j < items.length && items[j].kind === 'note') j++
+                            while (j < items.length && items[j].kind === 'material') { idxs.push(j); j++ }
+                            return <div style={{ marginBottom: 10, paddingBottom: 4 }}>{idxs.map(k => renderMaterialRow(items[k], k))}</div>
+                          })()}
                           {itemMaterials.length === 0
                             ? <div style={{ fontSize: 11, color: C.gray, marginBottom: 10, fontStyle: 'italic' }}>No material lines added yet.</div>
                             : <div style={{ marginBottom: 10 }}>
