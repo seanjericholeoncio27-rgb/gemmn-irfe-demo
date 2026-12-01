@@ -196,10 +196,14 @@ function printQuotation(doc: any, items: ItemRow[]) {
   // bold large item name, then a bold "MATERIALS:" subheading over italic material lines.
   let materialHeadShown = false
   const headingRow = (text: string) => `<tr><td></td><td colspan="5" style="padding:7px 12px 2px;font-size:13px;font-weight:400">${text}</td></tr>`
-  const rowsHtml = items.map((it) => {
+  const rowsHtml = items.map((it, idx) => {
     if (it.kind !== 'material') materialHeadShown = false
     if (it.kind === 'image') {
-      return `<tr><td colspan="6" style="padding:10px 12px;text-align:center"><img src="${it.image_data}" style="max-width:min(100%,${Math.round(320 * (Number((it as any).image_scale) || 100) / 100)}px);max-height:${Math.round(220 * (Number((it as any).image_scale) || 100) / 100)}px;border:1px solid #e8ede9;border-radius:4px"/></td></tr>`
+      // Consecutive images share one row and wrap side by side before moving down the page
+      if (items[idx - 1]?.kind === 'image') return ''
+      let end = idx; while (items[end + 1]?.kind === 'image') end++
+      const imgs = items.slice(idx, end + 1).map((im) => `<img src="${im.image_data}" style="display:inline-block;vertical-align:top;margin:3px;max-width:min(48%,${Math.round(320 * (Number((im as any).image_scale) || 100) / 100)}px);max-height:${Math.round(220 * (Number((im as any).image_scale) || 100) / 100)}px;border:1px solid #e8ede9;border-radius:4px"/>`).join('')
+      return `<tr><td colspan="6" style="padding:8px 12px;text-align:center;page-break-inside:avoid">${imgs}</td></tr>`
     }
     if (it.kind === 'scope') {
       if (!(it.description || '').trim()) return ''
@@ -1629,7 +1633,11 @@ export default function QuotationsPage() {
                   {['#', 'Description', 'Qty', 'Unit', 'Unit Price', 'Amount'].map(h => <th key={h} style={{ padding: '8px 12px', textAlign: 'left', color: C.white, fontWeight: 800, fontSize: 10, letterSpacing: 1, textTransform: 'uppercase' }}>{h}</th>)}
                 </tr></thead>
                 <tbody>{sorted.map((it: any, i: number) => {
-                  if (it.kind === 'image') return <tr key={i}><td colSpan={6} style={{ padding: 10, textAlign: 'center' }}><img src={it.image_data} style={{ maxWidth: `min(100%, ${Math.round(260 * (Number(it.image_scale) || 100) / 100)}px)`, maxHeight: Math.round(180 * (Number(it.image_scale) || 100) / 100), borderRadius: 6, border: `1px solid ${C.lightGray}` }} /></td></tr>
+                  if (it.kind === 'image') {
+                    if (sorted[i - 1]?.kind === 'image') return null
+                    let end = i; while (sorted[end + 1]?.kind === 'image') end++
+                    return <tr key={i}><td colSpan={6} style={{ padding: 8, textAlign: 'center' }}>{sorted.slice(i, end + 1).map((im: any, k: number) => <img key={k} src={im.image_data} style={{ display: 'inline-block', verticalAlign: 'top', margin: 3, maxWidth: `min(48%, ${Math.round(260 * (Number(im.image_scale) || 100) / 100)}px)`, maxHeight: Math.round(180 * (Number(im.image_scale) || 100) / 100), borderRadius: 6, border: `1px solid ${C.lightGray}` }} />)}</td></tr>
+                  }
                   if (it.kind === 'material') return <React.Fragment key={i}>
                     {sorted[i - 1]?.kind !== 'material' && <tr style={{ background: '#fbfdfb' }}><td></td><td colSpan={5} style={{ padding: '6px 12px 0 26px', fontWeight: 800, fontSize: 11, color: C.dark }}>MATERIALS:</td></tr>}
                     <tr style={{ background: '#fbfdfb' }}>
