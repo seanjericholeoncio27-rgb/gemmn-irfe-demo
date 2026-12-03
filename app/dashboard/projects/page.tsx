@@ -27,9 +27,12 @@ const nz = (v:any) => (v === '' || v === undefined) ? null : v
 // into the item's own price via the Cost Builder).
 const isInvoiceOverdue = (inv:any): boolean => isInvoiceOverdueShared(inv)
 
-function quotationTotal(q:any) {
+// PO quantities typed when linking a quotation (poQty, keyed by line_uid) replace the quoted qty,
+// so the project value reflects what the client actually ordered, not what was quoted.
+function quotationTotal(q:any, poQty:Record<string,string> = {}) {
   const items = q.quotation_items || []
-  const sum = items.reduce((s:number,i:any)=> i.kind==='item' ? s+(Number(i.qty)||0)*(Number(i.price)||0) : s, 0)
+  const qtyOf = (i:any) => { const r = i.line_uid ? poQty[i.line_uid] : undefined; return r !== undefined && String(r).trim() !== '' && Number.isFinite(Number(r)) ? Number(r) : (Number(i.qty)||0) }
+  const sum = items.reduce((s:number,i:any)=> i.kind==='item' ? s+qtyOf(i)*(Number(i.price)||0) : s, 0)
   const discounted = sum * (1 - (Number(q.discount_pct)||0)/100)
   const total = q.vat_mode === 'included' || q.vat_mode === 'exempt' ? discounted : discounted * 1.12
   return Math.round(total * 100) / 100
@@ -354,13 +357,17 @@ export default function ProjectsPage(){
   const [viewMode,setViewMode]=useState<'cards'|'monitor'>('cards')
   const [monitorQuos,setMonitorQuos]=useState<any[]>([])
   const [monitorInvs,setMonitorInvs]=useState<any[]>([])
+  const [monitorPoQty,setMonitorPoQty]=useState<Record<string,number>>({})
   const [monitorLoading,setMonitorLoading]=useState(false)
   const loadMonitor = useCallback(async()=>{
     setMonitorLoading(true)
-    const {data:q}=await fetchAllPages<any>((from, to) => supabase.from('quotations').select('id,po_number,status,vat_mode,quotation_items(kind,description,qty,unit,price,position)').not('po_number','is',null).neq('status','Superseded').range(from, to))
+    const {data:q}=await fetchAllPages<any>((from, to) => supabase.from('quotations').select('id,po_number,status,vat_mode,quotation_items(kind,line_uid,description,qty,unit,price,position)').not('po_number','is',null).neq('status','Superseded').range(from, to))
     setMonitorQuos(q||[])
     const {data:i}=await fetchAllPages<any>((from, to) => supabase.from('invoices').select('id,po_number').not('po_number','is',null).range(from, to))
     setMonitorInvs(i||[])
+    const {data:pq}=await supabase.from('project_item_quantities').select('po_number,item_line_uid,po_qty')
+    const m:Record<string,number>={}; (pq||[]).forEach((r:any)=>{ if(r.po_qty!==null && r.po_qty!==undefined) m[`${r.po_number}|${r.item_line_uid}`]=Number(r.po_qty) })
+    setMonitorPoQty(m)
     setMonitorLoading(false)
   },[supabase])
   useEffect(()=>{ if(viewMode==='monitor') loadMonitor() },[viewMode, loadMonitor])
@@ -588,7 +595,7 @@ export default function ProjectsPage(){
     setSaving(true); setError('')
     try {
       const selectedQuotes = availableQuotations.filter(q => selectedQuoIds.includes(q.id))
-      const totalValue = selectedQuotes.reduce((s,q) => s + quotationTotal(q), 0)
+      const totalValue = selectedQuotes.reduce((s,q) => s + quotationTotal(q, poQtyOverrides), 0)
       const client = poForm.client.trim() || selectedQuotes[0]?.company_name || selectedQuotes[0]?.client || ''
       // PO number now doubles as the project's own ID — it's already
       // guaranteed unique, so there's no need for a separately generated one.
@@ -773,7 +780,7 @@ export default function ProjectsPage(){
     try {
       const po = selected.po_number
       const selectedQuotes = availableQuotations.filter(q => selectedQuoIds.includes(q.id))
-      const addedValue = selectedQuotes.reduce((s,q) => s + quotationTotal(q), 0)
+      const addedValue = selectedQuotes.reduce((s,q) => s + quotationTotal(q, poQtyOverrides), 0)
 
       await supabase.from('quotations').update({ po_number: po }).in('id', selectedQuoIds)
 
@@ -934,7 +941,7 @@ export default function ProjectsPage(){
   const monitorRows = filtered.flatMap((p:any)=>{
     const quos = p.po_number ? monitorQuos.filter(q=>q.po_number===p.po_number) : []
     const lines = quos.flatMap(q=>(q.quotation_items||[]).slice().sort((a:any,b:any)=>(a.position||0)-(b.position||0))
-      .filter((i:any)=>i.kind==='item').map((i:any)=>({ ...i, vat_mode:q.vat_mode })))
+      .filter((i:any)=>i.kind==='item').map((i:any)=>({ ...i, qty: monitorPoQty[`${p.po_number}|${i.line_uid}`] ?? i.qty, vat_mode:q.vat_mode })))
     const base = lines.length>0 ? lines : [{ description:p.name, qty:1, unit:'', price:Number(p.po_number?p.po_total_value:p.value)||0, vat_mode:'excluded' }]
     const invs = p.po_number ? monitorInvs.filter(i=>i.po_number===p.po_number).map(i=>i.id).join(', ') : (p.invoice_id||'')
     return base.map((l:any,idx:number)=>{
@@ -1475,7 +1482,7 @@ export default function ProjectsPage(){
                 : (
                   <div style={{ maxHeight: 260, overflowY:'auto', border:`1px solid ${C.lightGray}`, borderRadius: 8 }}>
                     {availableQuotations.map(q => {
-                      const total = quotationTotal(q)
+                      const total = quotationTotal(q, poQtyOverrides)
                       const checked = selectedQuoIds.includes(q.id)
                       return (
                         <label key={q.id} style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 12px', borderBottom:`1px solid ${C.lightGray}`, cursor:'pointer', background:checked?`${C.accent}0a`:'transparent' }}>
@@ -1492,7 +1499,7 @@ export default function ProjectsPage(){
                 )}
               {selectedQuoIds.length > 0 && (
                 <div style={{ marginTop: 10, padding:'10px 14px', background:`${C.accent}0a`, borderRadius:8, fontSize:12, fontWeight:800, color:C.darkGreen }}>
-                  PO Total: {fmt(availableQuotations.filter(q=>selectedQuoIds.includes(q.id)).reduce((s,q)=>s+quotationTotal(q),0))}
+                  PO Total: {fmt(availableQuotations.filter(q=>selectedQuoIds.includes(q.id)).reduce((s,q)=>s+quotationTotal(q, poQtyOverrides),0))}
                 </div>
               )}
 
@@ -1664,7 +1671,7 @@ export default function ProjectsPage(){
                 : (
                   <div style={{ maxHeight: 320, overflowY:'auto', border:`1px solid ${C.lightGray}`, borderRadius: 8 }}>
                     {availableQuotations.map(q => {
-                      const total = quotationTotal(q)
+                      const total = quotationTotal(q, poQtyOverrides)
                       const checked = selectedQuoIds.includes(q.id)
                       return (
                         <label key={q.id} style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 12px', borderBottom:`1px solid ${C.lightGray}`, cursor:'pointer', background:checked?`${C.accent}0a`:'transparent' }}>
