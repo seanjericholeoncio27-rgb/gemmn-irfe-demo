@@ -433,6 +433,25 @@ export default function QuotationsPage() {
   // Edit a contact person straight from the quotation's Attention field. Works for any
   // client: a saved contact is updated in the directory; a name typed on an older
   // quotation that was never saved is added to the directory when you save.
+  // ── Quick status change straight from the list ──
+  const [statusQ, setStatusQ] = useState<any>(null)
+  const [statusPick, setStatusPick] = useState('')
+  const [statusPO, setStatusPO] = useState('')
+  const [statusSaving, setStatusSaving] = useState(false)
+  const [statusErr, setStatusErr] = useState('')
+  const STATUS_LOCKED = ['Approved', 'Invoiced', 'Superseded']
+  const openStatusPopup = (q: any) => { setStatusQ(q); setStatusPick(q.status); setStatusPO(q.po_number || ''); setStatusErr('') }
+  const saveStatusPopup = async () => {
+    if (!statusQ || statusPick === statusQ.status) { setStatusQ(null); return }
+    setStatusSaving(true); setStatusErr('')
+    const patch: any = { status: statusPick }
+    if (statusPick === 'Approved' && statusPO.trim()) patch.po_number = statusPO.trim()
+    const { error } = await supabase.from('quotations').update(patch).eq('id', statusQ.id)
+    setStatusSaving(false)
+    if (error) { setStatusErr(error.message); return }
+    await fetchQuotations()
+    setStatusQ(null)
+  }
   // ── Labor rates (Lead Time Table) — user-editable ──
   const [laborMgrOpen, setLaborMgrOpen] = useState(false)
   const [laborErr, setLaborErr] = useState('')
@@ -1550,7 +1569,9 @@ export default function QuotationsPage() {
                     {quotationExpiryStatus(q) === 'soon' && <span style={{ marginLeft: 6, fontSize: 9, fontWeight: 800, color: C.amber, background: `${C.amber}18`, padding: '2px 7px', borderRadius: 10 }}>EXPIRING SOON</span>}
                   </td>
                   <td style={{ padding: '9px 12px', fontWeight: 800, color: C.accent }}>{fmt(t.grand)}</td>
-                  <td style={{ padding: '9px 12px' }}><Badge label={q.status} /></td>
+                  <td style={{ padding: '9px 12px' }}>{canEdit && !STATUS_LOCKED.includes(q.status)
+                    ? <button type="button" onClick={() => openStatusPopup(q)} title="Change status" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 2 }}><Badge label={q.status} /><Ic n="chevron-down" size="1em" style={{ color: C.gray }} /></button>
+                    : <Badge label={q.status} />}</td>
                   <td style={{ padding: '9px 12px' }}>
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       <button onClick={() => viewQuotation(q)} style={{ padding: '4px 10px', fontSize: 10, fontWeight: 700, background: `${C.accent}18`, border: `1px solid ${C.accent}44`, color: C.accent, borderRadius: 4, cursor: 'pointer', fontFamily: 'inherit' }}>View</button>
@@ -2567,6 +2588,35 @@ export default function QuotationsPage() {
       )}
 
       {/* ── EDIT CONTACT PERSON (from the Attention field) ── */}
+      {statusQ && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 1300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }} onClick={() => setStatusQ(null)}>
+          <div onClick={e => e.stopPropagation()} style={{ background: C.white, borderRadius: 14, width: '100%', maxWidth: 380, boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+            <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '16px 22px', borderRadius: '14px 14px 0 0' }}>
+              <div style={{ color: C.accent, fontSize: 10, fontWeight: 700, letterSpacing: 2 }}>CHANGE STATUS</div>
+              <div style={{ color: C.white, fontSize: 15, fontWeight: 900 }}>{statusQ.id}</div>
+            </div>
+            <div style={{ padding: 22 }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+                {[...(statusQ.status === 'Migrated' ? ['Migrated'] : []), 'Draft', 'Sent', 'Approved', 'Cancelled'].map(st => (
+                  <button key={st} type="button" onClick={() => setStatusPick(st)} style={{ padding: '8px 16px', borderRadius: 6, cursor: 'pointer', fontWeight: 700, fontSize: 12, fontFamily: 'inherit', border: `1.5px solid ${statusPick === st ? C.accent : C.lightGray}`, background: statusPick === st ? C.accent : C.white, color: statusPick === st ? C.white : C.dark }}>{st}</button>
+                ))}
+              </div>
+              {statusPick === 'Approved' && (
+                <div style={{ marginBottom: 14 }}>
+                  <label style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.5, color: C.gray, textTransform: 'uppercase', display: 'block', marginBottom: 5 }}>PO Number (optional)</label>
+                  <input value={statusPO} onChange={e => setStatusPO(e.target.value)} placeholder="Enter once the client's PO arrives" style={{ width: '100%', boxSizing: 'border-box', padding: '9px 12px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontFamily: 'inherit' }} />
+                  <div style={{ fontSize: 10, color: C.gray, marginTop: 5 }}>Approved quotations are locked for editing — revise them to make changes.</div>
+                </div>
+              )}
+              {statusErr && <div style={{ color: C.red, fontSize: 11, marginBottom: 10 }}>{statusErr}</div>}
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                <button onClick={() => setStatusQ(null)} style={{ padding: '9px 18px', fontSize: 11, fontWeight: 800, border: `2px solid ${C.gray}`, background: 'transparent', color: C.gray, borderRadius: 8, cursor: 'pointer' }}>Cancel</button>
+                <button onClick={saveStatusPopup} disabled={statusSaving || statusPick === statusQ.status} style={{ padding: '9px 22px', fontSize: 11, fontWeight: 800, background: statusPick === statusQ.status ? C.lightGray : `linear-gradient(135deg,${C.darkGreen},${C.midGreen})`, color: C.white, border: 'none', borderRadius: 8, cursor: statusPick === statusQ.status ? 'default' : 'pointer' }}>{statusSaving ? 'Saving…' : 'Save'}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       {laborMgrOpen && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 1300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
           <div style={{ background: C.white, borderRadius: 14, width: '100%', maxWidth: 480, maxHeight: '90vh', display: 'flex', flexDirection: 'column', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
