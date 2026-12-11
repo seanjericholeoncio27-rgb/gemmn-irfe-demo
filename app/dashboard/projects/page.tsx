@@ -195,6 +195,11 @@ export default function ProjectsPage(){
   const [page,setPage] = useState(1)
   const PAGE_SIZE = 50
   const canEdit = usePermissions().canEditModule('projects')
+  // ── Quick status change straight from the card ──
+  const [statusProj, setStatusProj] = useState<any>(null)
+  const [statusPick, setStatusPick] = useState('')
+  const [statusSaving, setStatusSaving] = useState(false)
+  const [statusErr, setStatusErr] = useState('')
   const [error,setError]=useState('')
   const [idAvailable,setIdAvailable]=useState(true)
   const [checkingId,setCheckingId]=useState(false)
@@ -950,6 +955,15 @@ export default function ProjectsPage(){
       return { p, first: idx===0, span: base.length, desc:l.description||'', qty:l.qty, unit:l.unit||'', price:Number(l.price)||0, total, withVat, invs }
     })
   })
+  const saveStatusPopup = async () => {
+    if (!statusProj || statusPick === statusProj.status) { setStatusProj(null); return }
+    setStatusSaving(true); setStatusErr('')
+    const { error } = await supabase.from('projects').update({ status: statusPick }).eq('id', statusProj.id)
+    setStatusSaving(false)
+    if (error) { setStatusErr(error.message); return }
+    await fetch()
+    setStatusProj(null)
+  }
   const saveProjectPatch = async (p:any, patch:any)=>{
     const merged={...p,...patch}
     const payload:any={...patch, status: merged.date_collected ? 'Completed' : p.status, payment_status: getPaymentStatus(merged)}
@@ -1071,7 +1085,9 @@ export default function ProjectsPage(){
               <div style={{ background: `linear-gradient(135deg, ${C.dark}, ${C.darkGreen})`, padding: '15px 20px', color: 'white' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}>
                   <span style={{ fontSize: 10, fontWeight: 800, color: C.accent, letterSpacing: 1 }}>{p.id}</span>
-                  <Badge label={p.status}/>
+                  {canEdit
+                    ? <button type="button" onClick={e=>{ e.stopPropagation(); setStatusProj(p); setStatusPick(p.status); setStatusErr('') }} title="Change status" style={{ background:'none', border:'none', padding:0, cursor:'pointer', display:'inline-flex', alignItems:'center', gap:2, color:'white' }}><Badge label={p.status}/><Ic n="chevron-down" size="1em"/></button>
+                    : <Badge label={p.status}/>}
                 </div>
                 <div style={{ fontWeight: 900, fontSize: 16, textTransform: 'uppercase' }}>{cardName(p.name)}</div>
               </div>
@@ -1720,6 +1736,28 @@ export default function ProjectsPage(){
               <div style={{display:'flex',gap:10,justifyContent:'flex-end',marginTop:16}}>
                 <button onClick={()=>setShowAddQuoToProject(false)} style={{padding:'9px 18px',fontSize:11,fontWeight:800,letterSpacing:1,border:`1px solid ${C.accent}`,background:'transparent',color:C.accent,borderRadius:6,cursor:'pointer'}}>CANCEL</button>
                 <button onClick={addQuotationsToPO} disabled={saving || selectedQuoIds.length===0} style={{padding:'10px 25px',background:C.accent,color:C.white,border:'none',borderRadius:8,fontWeight:800,cursor:'pointer',textTransform:'uppercase',opacity:selectedQuoIds.length===0?0.5:1}}>{saving?'ATTACHING...':'ATTACH SELECTED'}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {statusProj && (
+        <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.55)', zIndex:1300, display:'flex', alignItems:'center', justifyContent:'center', padding:20 }} onClick={()=>setStatusProj(null)}>
+          <div onClick={e=>e.stopPropagation()} style={{ background:C.white, borderRadius:14, width:'100%', maxWidth:380, boxShadow:'0 20px 60px rgba(0,0,0,0.3)' }}>
+            <div style={{ background:`linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding:'16px 22px', borderRadius:'14px 14px 0 0' }}>
+              <div style={{ color:C.accent, fontSize:10, fontWeight:700, letterSpacing:2 }}>CHANGE STATUS</div>
+              <div style={{ color:C.white, fontSize:15, fontWeight:900 }}>{statusProj.po_number||statusProj.id}</div>
+            </div>
+            <div style={{ padding:22 }}>
+              <div style={{ display:'flex', gap:8, flexWrap:'wrap', marginBottom:14 }}>
+                {['Active','On Hold','Completed','Cancelled'].map(st=>(
+                  <button key={st} type="button" onClick={()=>setStatusPick(st)} style={{ padding:'8px 16px', borderRadius:6, cursor:'pointer', fontWeight:700, fontSize:12, fontFamily:'inherit', border:`1.5px solid ${statusPick===st?C.accent:C.lightGray}`, background:statusPick===st?C.accent:C.white, color:statusPick===st?C.white:C.dark }}>{st}</button>
+                ))}
+              </div>
+              {statusErr && <div style={{ color:C.red, fontSize:11, marginBottom:10 }}>{statusErr}</div>}
+              <div style={{ display:'flex', gap:8, justifyContent:'flex-end' }}>
+                <button onClick={()=>setStatusProj(null)} style={{ padding:'9px 18px', fontSize:11, fontWeight:800, border:`2px solid ${C.gray}`, background:'transparent', color:C.gray, borderRadius:8, cursor:'pointer' }}>Cancel</button>
+                <button onClick={saveStatusPopup} disabled={statusSaving||statusPick===statusProj.status} style={{ padding:'9px 22px', fontSize:11, fontWeight:800, background:statusPick===statusProj.status?C.lightGray:`linear-gradient(135deg,${C.darkGreen},${C.midGreen})`, color:C.white, border:'none', borderRadius:8, cursor:statusPick===statusProj.status?'default':'pointer' }}>{statusSaving?'Saving…':'Save'}</button>
               </div>
             </div>
           </div>

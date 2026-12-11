@@ -267,6 +267,14 @@ export default function InvoicesPage() {
   const [form, setForm] = useState<any>(BLANK_FORM)
   const [items, setItems] = useState<ItemRow[]>([{ ...BLANK_ITEM }])
   const canEdit = usePermissions().canEditModule('invoices')
+  // ── Quick status change straight from the list ──
+  const [statusInv, setStatusInv] = useState<any>(null)
+  const [statusPick, setStatusPick] = useState('')
+  const [statusCR, setStatusCR] = useState('')
+  const [statusDate, setStatusDate] = useState('')
+  const [statusSaving, setStatusSaving] = useState(false)
+  const [statusErr, setStatusErr] = useState('')
+  const openStatusPopup = (inv: any) => { setStatusInv(inv); setStatusPick(inv.status); setStatusCR(inv.cr_number && inv.cr_number !== 'N/A' ? inv.cr_number : ''); setStatusDate(inv.collection_date || new Date().toISOString().split('T')[0]); setStatusErr('') }
   const [error, setError] = useState('')
   const [clientFilter, setClientFilter] = useState('')
   const [page, setPage] = useState(1)
@@ -502,6 +510,23 @@ export default function InvoicesPage() {
   const totals = calcTotals(sum, form.vat_mode)
 
   const getInvTotal = (inv: any) => calcTotals(itemsSum(inv.invoice_items || []), inv.vat_mode || 'excluded').grand
+  const saveStatusPopup = async () => {
+    if (!statusInv || statusPick === statusInv.status) { setStatusInv(null); return }
+    if (statusPick === 'Paid' && !statusCR.trim()) { setStatusErr('Enter the CR (Collection Receipt) number to mark this invoice Paid.'); return }
+    setStatusSaving(true); setStatusErr('')
+    const patch: any = { status: statusPick }
+    if (statusPick === 'Paid') { patch.cr_number = statusCR.trim().toUpperCase(); if (statusDate) patch.collection_date = statusDate }
+    const { error } = await supabase.from('invoices').update(patch).eq('id', statusInv.id)
+    if (error) { setStatusSaving(false); setStatusErr(error.message); return }
+    // Same completion rule as the edit form: a PO whose invoices are all Paid completes its project.
+    if (statusPick === 'Paid' && statusInv.po_number) {
+      const { data: allForPo } = await supabase.from('invoices').select('status').eq('po_number', statusInv.po_number)
+      if (allForPo && allForPo.length > 0 && allForPo.every((i: any) => i.status === 'Paid')) await supabase.from('projects').update({ status: 'Completed' }).eq('po_number', statusInv.po_number)
+    }
+    setStatusSaving(false)
+    await fetchInvoices()
+    setStatusInv(null)
+  }
   const totalPaid = invoices.filter(i => i.status === 'Paid').reduce((s, i) => s + getInvTotal(i), 0)
   const totalPending = invoices.filter(i => i.status === 'Pending' && !isOverdue(i)).reduce((s, i) => s + getInvTotal(i), 0)
   const totalOverdue = invoices.filter(isOverdue).reduce((s, i) => s + getInvTotal(i), 0)
@@ -587,7 +612,9 @@ export default function InvoicesPage() {
                   <td style={{ padding: '9px 12px', color: C.gray }}>{inv.date}</td>
                   <td style={{ padding: '9px 12px', color: C.gray }}>{computeDueDate(inv.date, inv.payment_terms, inv.delivery_date)}</td>
                   <td style={{ padding: '9px 12px', fontWeight: 800, color: C.accent }}>{fmt(getInvTotal(inv))}</td>
-                  <td style={{ padding: '9px 12px' }}><Badge label={isOverdue(inv) ? 'Overdue' : inv.status} /></td>
+                  <td style={{ padding: '9px 12px' }}>{canEdit
+                    ? <button type="button" onClick={() => openStatusPopup(inv)} title="Change status" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 2 }}><Badge label={isOverdue(inv) ? 'Overdue' : inv.status} /><Ic n="chevron-down" size="1em" style={{ color: C.gray }} /></button>
+                    : <Badge label={isOverdue(inv) ? 'Overdue' : inv.status} />}</td>
                   <td style={{ padding: '9px 12px' }}>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <button onClick={() => viewInvoice(inv)} style={{ padding: '4px 10px', fontSize: 10, fontWeight: 700, background: `${C.accent}18`, border: `1px solid ${C.accent}44`, color: C.accent, borderRadius: 4, cursor: 'pointer', fontFamily: 'inherit' }}>View</button>
@@ -967,6 +994,34 @@ export default function InvoicesPage() {
                 {selected && <button onClick={remove} disabled={saving} style={{ padding: '9px 18px', fontSize: 11, fontWeight: 800, letterSpacing: 1, border: `2px solid ${C.red}`, background: 'transparent', color: C.red, borderRadius: 6, cursor: 'pointer', textTransform: 'uppercase' }}>Delete</button>}
                 <button onClick={() => setShowModal(false)} style={{ padding: '9px 18px', fontSize: 11, fontWeight: 800, letterSpacing: 1, border: `2px solid ${C.accent}`, background: 'transparent', color: C.accent, borderRadius: 6, cursor: 'pointer', textTransform: 'uppercase' }}>Cancel</button>
                 <button onClick={save} disabled={saving || (!selected && !idAvailable)} style={{ padding: '9px 22px', fontSize: 11, fontWeight: 800, letterSpacing: 1, background: `linear-gradient(135deg,${C.accent},${C.midGreen})`, border: 'none', color: C.white, borderRadius: 6, cursor: 'pointer', textTransform: 'uppercase', boxShadow: `0 3px 10px ${C.accent}44`, opacity: (!selected && !idAvailable) ? 0.5 : 1 }}>{saving ? 'Saving…' : 'Save Invoice'}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {statusInv && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 1300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }} onClick={() => setStatusInv(null)}>
+          <div onClick={e => e.stopPropagation()} style={{ background: C.white, borderRadius: 14, width: '100%', maxWidth: 380, boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+            <div style={{ background: `linear-gradient(135deg,${C.dark},${C.darkGreen})`, padding: '16px 22px', borderRadius: '14px 14px 0 0' }}>
+              <div style={{ color: C.accent, fontSize: 10, fontWeight: 700, letterSpacing: 2 }}>CHANGE STATUS</div>
+              <div style={{ color: C.white, fontSize: 15, fontWeight: 900 }}>{statusInv.id}</div>
+            </div>
+            <div style={{ padding: 22 }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+                {['Pending', 'Paid', 'Cancelled'].map(st => (
+                  <button key={st} type="button" onClick={() => setStatusPick(st)} style={{ padding: '8px 16px', borderRadius: 6, cursor: 'pointer', fontWeight: 700, fontSize: 12, fontFamily: 'inherit', border: `1.5px solid ${statusPick === st ? C.accent : C.lightGray}`, background: statusPick === st ? C.accent : C.white, color: statusPick === st ? C.white : C.dark }}>{st}</button>
+                ))}
+              </div>
+              {statusPick === 'Paid' && (
+                <div style={{ marginBottom: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  <div><label style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.5, color: C.gray, textTransform: 'uppercase', display: 'block', marginBottom: 5 }}>CR Number</label><input value={statusCR} onChange={e => setStatusCR(e.target.value.toUpperCase())} placeholder="Collection receipt no." style={{ width: '100%', boxSizing: 'border-box', padding: '9px 12px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontFamily: 'inherit' }} /></div>
+                  <div><label style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.5, color: C.gray, textTransform: 'uppercase', display: 'block', marginBottom: 5 }}>Collection Date</label><input type="date" value={statusDate} onChange={e => setStatusDate(e.target.value)} style={{ width: '100%', boxSizing: 'border-box', padding: '9px 12px', border: `1.5px solid ${C.lightGray}`, borderRadius: 6, fontSize: 12, fontFamily: 'inherit' }} /></div>
+                </div>
+              )}
+              {statusErr && <div style={{ color: C.red, fontSize: 11, marginBottom: 10 }}>{statusErr}</div>}
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                <button onClick={() => setStatusInv(null)} style={{ padding: '9px 18px', fontSize: 11, fontWeight: 800, border: `2px solid ${C.gray}`, background: 'transparent', color: C.gray, borderRadius: 8, cursor: 'pointer' }}>Cancel</button>
+                <button onClick={saveStatusPopup} disabled={statusSaving || statusPick === statusInv.status} style={{ padding: '9px 22px', fontSize: 11, fontWeight: 800, background: statusPick === statusInv.status ? C.lightGray : `linear-gradient(135deg,${C.darkGreen},${C.midGreen})`, color: C.white, border: 'none', borderRadius: 8, cursor: statusPick === statusInv.status ? 'default' : 'pointer' }}>{statusSaving ? 'Saving…' : 'Save'}</button>
               </div>
             </div>
           </div>
