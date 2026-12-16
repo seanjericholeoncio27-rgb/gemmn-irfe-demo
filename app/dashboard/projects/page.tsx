@@ -83,6 +83,29 @@ function getStageLabel(p:any, quotations:any[], events:Set<string> = new Set()) 
   return p.progress_manual ? `${auto} · manual %` : auto
 }
 
+// ── PER-QUOTATION / PER-ITEM TRACKING (the quotation tabs inside a project) ─────
+const ITEM_STAGES: { label:string, pct:number }[] = [
+  { label:'PO Received', pct:30 }, { label:'Materials Ready', pct:50 }, { label:'In Fabrication', pct:65 }, { label:'Fabrication Complete', pct:80 },
+]
+const itemFullyDelivered = (r:any) => (Number(r.po_qty)||0) > 0 && (Number(r.delivered_qty)||0) >= (Number(r.po_qty)||0)
+function itemProgress(r:any) {
+  if (itemFullyDelivered(r)) return 100
+  const base = ITEM_STAGES.find(s=>s.label===(r.stage||'PO Received'))?.pct ?? 30
+  const po = Number(r.po_qty)||0, del = Number(r.delivered_qty)||0
+  return del > 0 && po > 0 ? Math.max(base, 80 + Math.round(19 * del / po)) : base
+}
+function quotationProgress(rows:any[]) {
+  if (rows.length === 0) return { pct: 0, label: 'No items tracked yet', delivered: 0, total: 0 }
+  const pct = Math.round(rows.reduce((s,r)=>s+itemProgress(r),0) / rows.length)
+  const delivered = rows.filter(itemFullyDelivered).length
+  const partial = rows.some(r => !itemFullyDelivered(r) && (Number(r.delivered_qty)||0) > 0)
+  let label: string
+  if (delivered === rows.length) label = 'Delivered'
+  else if (delivered > 0 || partial) label = `${delivered} of ${rows.length} item${rows.length===1?'':'s'} delivered${partial ? ' · partial delivery' : ''}`
+  else label = ITEM_STAGES.slice().reverse().find(s => rows.some(r => (r.stage||'PO Received') === s.label))?.label || 'PO Received'
+  return { pct, label, delivered, total: rows.length }
+}
+
 function getPaymentStatus(p:any) {
   if (p.date_collected) return 'Paid'
   if (!p.actual_delivery_date) return 'N/A'
@@ -216,6 +239,9 @@ export default function ProjectsPage(){
 
   // ── Project BOM (Bill of Materials) ──────────────────────────────────────
   const [bomRows,setBomRows]=useState<any[]>([])
+  const [itemTrack,setItemTrack]=useState<any[]>([])
+  const [allItemTrack,setAllItemTrack]=useState<any[]>([])
+  const [projTab,setProjTab]=useState('project')
 
   // ── Equipment — read-only viewer. Assignment (occupancy, operator) is now
   // managed entirely from Resources by the Tool Keeper; this just displays
@@ -256,6 +282,8 @@ export default function ProjectsPage(){
   const fetchBom = useCallback(async (po:string) => {
     const {data} = await supabase.from('project_bom').select('*').eq('po_number', po).order('created_at')
     setBomRows(data||[])
+    const {data:iq} = await supabase.from('project_item_quantities').select('*').eq('po_number', po)
+    setItemTrack(iq||[])
   },[supabase])
 
   // All quotations under this PO, including superseded ones — needed to
@@ -325,6 +353,7 @@ export default function ProjectsPage(){
   const eventsFor = (po?:string|null) => (po && eventsByPo[po]) || new Set<string>()
   const fetch = useCallback(async()=>{
     setLoading(true)
+    supabase.from('project_item_quantities').select('*').then(({data:iq})=>setAllItemTrack(iq||[]))
     // Supabase's PostgREST layer caps an unranged select at 1000 rows — the
     // live projects table has already passed that (1,246+ after the
     // historical migration), so without an explicit range this list and its
@@ -421,9 +450,45 @@ export default function ProjectsPage(){
   }
 
   const openEdit=(p:any)=>{
-    setForm({...BLANK, ...p}); setSelected(p); setError(''); setIdAvailable(true); setShowModal(true)
+    setForm({...BLANK, ...p}); setSelected(p); setError(''); setIdAvailable(true); setProjTab('project'); setShowModal(true)
     if (p.po_number) { fetchBom(p.po_number); fetchTimeline(p.po_number); fetchPoInvoicedTotal(p.po_number); fetchPoQuotations(p.po_number); fetchEquipmentForProject(p.po_number); fetchAttachments(p.po_number) } else { setBomRows([]); setTimelineRows([]); setPoInvoicedTotal(0); setPoCollectedTotal(0); setPoInvoicesList([]); setPoQuotationsAll([]); setEquipmentAssignedToProject([]); setAttachments([]) }
   }
+  // Make sure every item line of a linked quotation has a tracking row (older projects may predate them)
+  const openQuotationTab = async (q:any) => {
+    setProjTab(q.id)
+    const po = form.po_number; if (!po) return
+    const missing = itemLinesWithMaterials(q).map(x=>x.item).filter((it:any)=>it.line_uid && !itemTrack.some(r=>r.item_line_uid===it.line_uid))
+    if (missing.length === 0) return
+    await supabase.from('project_item_quantities').upsert(missing.map((it:any)=>({
+      po_number: po, quotation_id: q.id, item_line_uid: it.line_uid, description: it.description,
+      quoted_qty: Number(it.qty)||1, po_qty: Number(it.qty)||1,
+    })), { onConflict: 'po_number,item_line_uid' })
+    await fetchBom(po)
+    supabase.from('project_item_quantities').select('*').then(({data:iq})=>setAllItemTrack(iq||[]))
+  }
+  const updateTrack = async (row:any, patch:any, note?:string) => {
+    const po = row.po_number
+    const { error } = await supabase.from('project_item_quantities').update(patch).eq('id', row.id)
+    if (error) { setError(error.message); return }
+    const apply = (list:any[]) => list.map(r=>r.id===row.id?{...r,...patch}:r)
+    setItemTrack(apply); setAllItemTrack(apply)
+    if ('delivered_qty' in patch) {
+      const merged = { ...row, ...patch }
+      const label = merged.description || 'Item'
+      if (itemFullyDelivered(merged) && !itemFullyDelivered(row)) await logTimelineEvent(po, 'Item Delivered', `${row.quotation_id} — ${label} delivered in full (${merged.delivered_qty})${merged.dr_number ? ` · DR ${merged.dr_number}` : ''}`)
+      else if ((Number(merged.delivered_qty)||0) > (Number(row.delivered_qty)||0)) await logTimelineEvent(po, 'Partial Delivery', `${row.quotation_id} — ${label}: ${merged.delivered_qty} of ${merged.po_qty} delivered${merged.dr_number ? ` · DR ${merged.dr_number}` : ''}`)
+      // Everything on the PO delivered -> the project itself is delivered
+      const next = itemTrack.map(r=>r.id===row.id?merged:r)
+      if (next.length > 0 && next.every(itemFullyDelivered) && !form.actual_delivery_date) {
+        const last = next.map(r=>r.delivered_date).filter(Boolean).sort().pop() || new Date().toISOString().split('T')[0]
+        await supabase.from('projects').update({ actual_delivery_date: last }).eq('po_number', po)
+        await logTimelineEvent(po, 'Delivered', 'All items on this PO have been delivered')
+        setForm((p:any)=>({...p, actual_delivery_date: last}))
+        await fetch(); fetchTimeline(po)
+      }
+    }
+  }
+
   useSearchOpen(!loading, {
     'Project': id => { const pr = projects.find(x => x.id === id); if (!pr) return false; openEdit(pr); return true },
   })
@@ -1126,6 +1191,26 @@ export default function ProjectsPage(){
                   <div style={{ background: C.lightGray, height: 8, borderRadius: 4, overflow: 'hidden' }}>
                     <div style={{ width: `${prog}%`, height: '100%', background: C.accent, borderRadius: 4, transition:'width 0.3s' }}/>
                   </div>
+                {(()=>{
+                  if (!p.po_number) return null
+                  const byQ:Record<string,any[]> = {}
+                  allItemTrack.filter(r=>r.po_number===p.po_number).forEach(r=>{ (byQ[r.quotation_id]=byQ[r.quotation_id]||[]).push(r) })
+                  const ids = Object.keys(byQ)
+                  if (ids.length < 2) return null
+                  return (
+                    <div style={{ marginBottom: 10 }}>
+                      {ids.map(id=>{ const qp = quotationProgress(byQ[id]); return (
+                        <div key={id} style={{ marginBottom: 5 }}>
+                          <div style={{ display:'flex', justifyContent:'space-between', fontSize:9, marginBottom:2 }}>
+                            <span style={{ fontWeight:800, color:C.purple }}>{id} <span style={{ fontWeight:600, color:C.gray }}>· {qp.label}</span></span>
+                            <span style={{ fontWeight:900, color:C.accent }}>{qp.pct}%</span>
+                          </div>
+                          <div style={{ background:C.lightGray, height:5, borderRadius:3, overflow:'hidden' }}><div style={{ width:`${qp.pct}%`, height:'100%', background:C.accent }}/></div>
+                        </div>
+                      )})}
+                    </div>
+                  )
+                })()}
                 </div>
 
                 {p.actual_delivery_date && (
@@ -1173,6 +1258,85 @@ export default function ProjectsPage(){
                 </div>
               </div>
 
+              {selected && form.po_number && currentPoQuotations.length > 0 && (
+                <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginBottom:16, borderBottom:`2px solid ${C.lightGray}`, paddingBottom:0 }}>
+                  {[{ id:'project', label:'Project' }, ...currentPoQuotations.map(q=>({ id:q.id, label:q.id }))].map(t=>{
+                    const on = projTab === t.id
+                    const qp = t.id==='project' ? null : quotationProgress(itemTrack.filter(r=>r.quotation_id===t.id))
+                    return (
+                      <button key={t.id} type="button" onClick={()=>{ if (t.id==='project') setProjTab('project'); else openQuotationTab(currentPoQuotations.find(q=>q.id===t.id)) }}
+                        style={{ padding:'9px 16px', border:'none', borderBottom:`3px solid ${on?C.accent:'transparent'}`, marginBottom:-2, background:'none', cursor:'pointer', fontFamily:'inherit', fontSize:12, fontWeight:800, color:on?C.darkGreen:C.gray }}>
+                        {t.label}{qp && <span style={{ marginLeft:6, fontSize:10, color:C.accent }}>{qp.pct}%</span>}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+              {projTab !== 'project' && selected && form.po_number && (() => {
+                const q = currentPoQuotations.find(x=>x.id===projTab)
+                if (!q) return null
+                const rows = itemTrack.filter(r=>r.quotation_id===q.id)
+                const qp = quotationProgress(rows)
+                const poQtyMap:Record<string,string> = {}; rows.forEach(r=>{ poQtyMap[r.item_line_uid] = String(r.po_qty) })
+                const unitOf = (r:any) => (q.quotation_items||[]).find((it:any)=>it.line_uid===r.item_line_uid)?.unit || ''
+                const lbl:React.CSSProperties = { fontSize:9, fontWeight:800, letterSpacing:1, color:C.gray, textTransform:'uppercase', display:'block', marginBottom:3 }
+                const inp:React.CSSProperties = { width:'100%', boxSizing:'border-box', padding:'7px 9px', border:`1.5px solid ${C.lightGray}`, borderRadius:6, fontSize:12, fontFamily:'inherit' }
+                return (
+                  <div style={{ marginBottom:20 }}>
+                    <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', flexWrap:'wrap', gap:8, marginBottom:10 }}>
+                      <div>
+                        <div style={{ fontSize:14, fontWeight:900, color:C.darkGreen }}>{q.id} <Badge label={q.status}/></div>
+                        <div style={{ fontSize:11, color:C.gray }}>{q.company_name || q.client}{q.job_order_number ? ` · JO# ${q.job_order_number}` : ''}</div>
+                      </div>
+                      <div style={{ textAlign:'right' }}>
+                        <div style={{ fontSize:9, color:C.gray, fontWeight:800, textTransform:'uppercase' }}>Quotation Total</div>
+                        <div style={{ fontSize:16, fontWeight:900, color:C.darkGreen }}>{fmt(quotationTotal(q, poQtyMap))}</div>
+                      </div>
+                    </div>
+                    <div style={{ background:'#f8faf9', borderRadius:10, padding:'12px 16px', marginBottom:14 }}>
+                      <div style={{ display:'flex', justifyContent:'space-between', marginBottom:6 }}>
+                        <span style={{ fontSize:11, fontWeight:800, color:C.dark }}>{qp.label}</span>
+                        <span style={{ fontSize:12, fontWeight:900, color:C.accent }}>{qp.pct}%</span>
+                      </div>
+                      <div style={{ background:C.lightGray, height:7, borderRadius:4, overflow:'hidden' }}>
+                        <div style={{ width:`${qp.pct}%`, height:'100%', background:C.accent, borderRadius:4, transition:'width 0.3s' }}/>
+                      </div>
+                    </div>
+                    {rows.length === 0 && <div style={{ fontSize:12, color:C.gray, fontStyle:'italic' }}>Loading items…</div>}
+                    {rows.map(r=>{
+                      const done = itemFullyDelivered(r)
+                      const ip = itemProgress(r)
+                      return (
+                        <div key={r.id} style={{ border:`1.5px solid ${done?C.accent:C.lightGray}`, borderRadius:10, padding:'12px 14px', marginBottom:10, background:done?`${C.accent}08`:C.white }}>
+                          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, marginBottom:8 }}>
+                            <div style={{ fontSize:12, fontWeight:800, color:C.dark }}>{r.description || 'Item'} <span style={{ fontWeight:600, color:C.gray }}>· PO qty {r.po_qty} {unitOf(r)}</span></div>
+                            <span style={{ fontSize:10, fontWeight:900, color:done?C.accent:C.gray, whiteSpace:'nowrap' }}>{done ? <><Ic n="check" sp/>Delivered</> : `${ip}%`}</span>
+                          </div>
+                          <div style={{ display:'grid', gridTemplateColumns:'1.3fr 0.9fr 1fr 1fr', gap:8, alignItems:'end' }}>
+                            <div><label style={lbl}>Stage</label>
+                              <select disabled={!canEdit || done} value={r.stage||'PO Received'} onChange={e=>updateTrack(r,{stage:e.target.value})} style={inp}>
+                                {ITEM_STAGES.map(st=><option key={st.label} value={st.label}>{st.label}</option>)}
+                              </select></div>
+                            <div><label style={lbl}>Delivered qty</label>
+                              <input type="number" min={0} disabled={!canEdit} defaultValue={r.delivered_qty||''} key={`${r.id}-${r.delivered_qty}`} placeholder="0" onFocus={e=>e.target.select()}
+                                onBlur={e=>{ const v=Math.min(Math.max(Number(e.target.value)||0,0), Number(r.po_qty)||0); if(v!==(Number(r.delivered_qty)||0)) updateTrack(r,{ delivered_qty:v, delivered_date: v>0 ? (r.delivered_date || new Date().toISOString().split('T')[0]) : null }) }} style={inp}/></div>
+                            <div><label style={lbl}>Delivery date</label>
+                              <input type="date" disabled={!canEdit} value={r.delivered_date||''} onChange={e=>updateTrack(r,{delivered_date:e.target.value||null})} style={inp}/></div>
+                            <div><label style={lbl}>DR #</label>
+                              <input disabled={!canEdit} defaultValue={r.dr_number||''} key={`${r.id}-dr-${r.dr_number}`} onBlur={e=>{ const v=e.target.value.trim().toUpperCase(); if(v!==(r.dr_number||'')) updateTrack(r,{dr_number:v||null}) }} style={inp}/></div>
+                          </div>
+                          {canEdit && !done && (
+                            <button type="button" onClick={()=>updateTrack(r,{ delivered_qty:Number(r.po_qty)||0, delivered_date: r.delivered_date || new Date().toISOString().split('T')[0] })}
+                              style={{ marginTop:8, padding:'5px 12px', fontSize:10, fontWeight:800, border:`1.5px solid ${C.accent}`, background:'white', color:C.accent, borderRadius:6, cursor:'pointer', fontFamily:'inherit' }}><Ic n="check" sp/>Mark all delivered</button>
+                          )}
+                        </div>
+                      )
+                    })}
+                    <div style={{ fontSize:10, color:C.gray }}>Delivering part of an order only moves this quotation's bar. When every item on the PO is delivered, the project is marked Delivered.</div>
+                  </div>
+                )
+              })()}
+              <div style={{ display: projTab==='project' || !selected || !form.po_number ? 'block' : 'none' }}>
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0 14px'}}>
                 <div>
                   <Field label="System ID" value={form.id} onChange={(v:string)=>{ f('id')(v); checkId(v) }} disabled={!!selected} skipDefault/>
@@ -1457,6 +1621,7 @@ export default function ProjectsPage(){
 
               <Field label="Notes" type="textarea" value={form.notes} onChange={f('notes')} span placeholder="Additional remarks (not for QUO/INV numbers — use the fields above)" />
 
+              </div>
               {error && <div style={{padding:10,background:`${C.red}12`,color:C.red,fontSize:12,marginBottom:15,borderRadius:6}}>{error}</div>}
               <div style={{display:'flex',gap:10,justifyContent:'flex-end',marginTop:10}}>
                 {selected && canEdit && <button onClick={remove} style={{padding:'10px 20px',color:C.red,background:'none',border:`1.5px solid ${C.red}`,borderRadius:8,fontWeight:800,cursor:'pointer'}}>DELETE</button>}
