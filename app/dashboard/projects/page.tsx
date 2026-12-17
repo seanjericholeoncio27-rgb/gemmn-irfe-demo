@@ -959,6 +959,31 @@ export default function ProjectsPage(){
     } catch(err:any){ setError(err.message) } finally { setSaving(false) }
   }
 
+  // Correct a wrongly-typed PO number: renames it on the project and on everything linked to it
+  const changePoNumber = async () => {
+    const old = selected?.po_number; if (!old) return
+    const input = window.prompt(`Correct PO number for this project.\n\nCurrent: ${old}\nEverything linked to it (quotations, invoices, BOM, timeline, items, equipment) will move to the new number.`, old)
+    if (input === null) return
+    const next = input.trim()
+    if (!next || next === old) return
+    const { data: taken } = await supabase.from('projects').select('id').eq('po_number', next).maybeSingle()
+    if (taken) { setError(`PO number "${next}" is already used by another project.`); return }
+    setSaving(true); setError('')
+    const { error: e1 } = await supabase.from('projects').update({ po_number: next }).eq('po_number', old)
+    if (e1) { setError(`Could not change the PO number: ${e1.message}. If this mentions a foreign key, run 17_po_rename_cascade.sql first.`); setSaving(false); return }
+    const failed: string[] = []
+    for (const t of ['quotations','invoices','project_item_quantities','equipment_assignments','material_requests','material_releases','material_excess_returns','project_equipment_usage','expenses','bank_transactions','purchase_orders']) {
+      const { error: e } = await supabase.from(t).update({ po_number: next }).eq('po_number', old)
+      if (e) failed.push(t)
+    }
+    await logTimelineEvent(next, 'PO Number Corrected', `PO number changed from ${old} to ${next}`)
+    const patch = { po_number: next }
+    setForm((p:any)=>({...p, ...patch})); setSelected((p:any)=>({...p, ...patch}))
+    await fetch(); fetchBom(next); fetchTimeline(next); fetchPoQuotations(next); fetchPoInvoicedTotal(next); fetchEquipmentForProject(next); fetchAttachments(next)
+    if (failed.length) setError(`PO number changed, but these records could not be updated: ${failed.join(', ')}.`)
+    setSaving(false)
+  }
+
   const remove = async () => {
     if(!selected || !window.confirm("Delete project?")) return
     setSaving(true)
@@ -1359,7 +1384,17 @@ export default function ProjectsPage(){
                   disabled={!!form.invoice_id}
                   hint={form.invoice_id ? `Synced automatically from Invoice ${form.invoice_id} — edit the invoice to change this.` : undefined}
                 />
-                <Field label="PO Number" value={form.po_number} onChange={f('po_number')} placeholder="5500002423" skipDefault/>
+                {selected?.po_number ? (
+                  <div style={{ marginBottom: 14 }}>
+                    <label style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1, color: C.gray, textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>PO Number</label>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <div style={{ flex: 1, padding: '9px 12px', border: `1.5px solid ${C.lightGray}`, borderRadius: 8, fontSize: 13, fontWeight: 800, background: '#f8faf9', color: C.darkGreen }}>{selected.po_number}</div>
+                      {canEdit && <button type="button" disabled={saving} onClick={changePoNumber} style={{ padding: '9px 12px', fontSize: 11, fontWeight: 800, border: `1.5px solid ${C.accent}`, background: 'white', color: C.accent, borderRadius: 8, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}><Ic n="edit" sp/>Change PO#</button>}
+                    </div>
+                  </div>
+                ) : (
+                  <Field label="PO Number" value={form.po_number} onChange={f('po_number')} placeholder="5500002423" skipDefault/>
+                )}
                 <Field label="Start Date" type="date" value={form.start_date} onChange={f('start_date')} />
                 <Field label="End Date" type="date" value={form.end_date} onChange={f('end_date')} />
               </div>
